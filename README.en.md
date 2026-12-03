@@ -32,6 +32,8 @@ OREKIT_DATA_PATH=/absolute/path/to/orekit-data-master \
 
 ## Calculate eclipses
 
+For detailed API testing examples, see the [API Test Guide](docs/api_test_guide.en.md).
+
 `POST /satellite-eclipse/api/eclipse/calculate` accepts a TLE and a UTC time window. This frozen ISS example stays close to the TLE's epoch in March 2022:
 
 ```bash
