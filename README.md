@@ -23,6 +23,8 @@ cd satellite-eclipse-calculator
 
 L’API écoute sur le port `8081` sous `/satellite-eclipse`. Pour exécuter l’exemple fourni plutôt que le serveur : `./mvnw spring-boot:run -Dspring-boot.run.profiles=example`.
 
+Le [guide de test de l’API](docs/api_test_guide.md) donne des requêtes reproductibles, les réponses attendues et des exemples d’erreurs HTTP 400.
+
 Le chemin des données Orekit est relatif au **répertoire courant**. Pour lancer le JAR empaqueté depuis un autre emplacement, fournir un chemin absolu :
 
 ```bash
