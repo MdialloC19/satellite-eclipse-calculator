@@ -97,7 +97,7 @@ Le service valide la requête avant la propagation, y compris lorsqu’il est ap
 
 Ces trois limites doivent être des entiers strictement positifs, sinon le démarrage échoue. La durée est mesurée en secondes SI, secondes intercalaires comprises. Le budget compte `ceil(duration_seconds / stepInSeconds) + 1` points, point initial inclus. Les deux extrémités de la fenêtre doivent être à 14 × 24 heures au plus de l’époque du TLE par défaut. **Cette limite est une règle de l’API, pas une garantie de précision orbitale pendant 14 jours.** Un TLE historique peut servir pour une fenêtre historique proche de son époque.
 
-Un JSON invalide, un TLE invalide, une limite dépassée ou des dates non couvertes entraînent une réponse HTTP `400` avec un champ public `error`. Une erreur interne renvoie `500`, un message générique et un `requestId` pour les journaux du serveur ; les traces Java et chemins internes ne sont pas transmis. Les messages d’erreur publics sont actuellement en français.
+Un JSON invalide, un TLE invalide, une limite dépassée ou des dates non couvertes entraînent une réponse HTTP `400` avec un champ public `error`. Une erreur interne renvoie `500`, un message générique et un `requestId` pour les journaux du serveur ; les traces Java et chemins internes ne sont pas transmis. Les messages d’erreur publics de l’API sont en anglais ; la documentation reste disponible en français et en anglais.
 
 ## Données Orekit et couverture
 

@@ -95,7 +95,7 @@ The service validates requests before propagation, including when called directl
 
 All three limits must be positive integers or startup fails. Duration is measured in SI seconds, including leap seconds. The sample budget counts `ceil(duration_seconds / stepInSeconds) + 1` points, including the first point. Both ends of the window must be within 14 × 24 hours of the TLE epoch by default. **That limit is an API policy, not a guarantee of orbital accuracy for 14 days.** Historical TLEs can be used for historical windows near their epochs.
 
-Invalid JSON, invalid TLEs, exceeded limits, and unsupported dates return HTTP `400` with a public `error` field. Internal failures return HTTP `500` with a generic error and a `requestId` for server logs; internal paths and stack traces are not sent to clients. Public error text is currently in French.
+Invalid JSON, invalid TLEs, exceeded limits, and unsupported dates return HTTP `400` with a public `error` field. Internal failures return HTTP `500` with a generic error and a `requestId` for server logs; internal paths and stack traces are not sent to clients. Public API error messages are in English.
 
 ## Orekit data and coverage
 

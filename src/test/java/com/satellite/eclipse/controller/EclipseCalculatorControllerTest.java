@@ -62,7 +62,7 @@ class EclipseCalculatorControllerTest {
         String response = mvc.perform(post("/api/eclipse/calculate")
                         .contentType(MediaType.APPLICATION_JSON).content(REQUEST))
                 .andExpect(status().isInternalServerError())
-                .andExpect(jsonPath("$.error").value("Erreur lors du calcul des périodes d'éclipse"))
+                .andExpect(jsonPath("$.error").value("Eclipse calculation failed"))
                 .andExpect(jsonPath("$.stackTrace").doesNotExist())
                 .andExpect(jsonPath("$.message").doesNotExist())
                 .andExpect(content().string(not(containsString("private ephemeris"))))
@@ -75,10 +75,10 @@ class EclipseCalculatorControllerTest {
     @Test
     void returnsAClientErrorWhenTheRequestedDataIsNotCovered() throws Exception {
         when(service.calculateEclipsePeriods(any()))
-                .thenThrow(new InvalidEclipseRequestException("Période hors de la couverture EOP"));
+                .thenThrow(new InvalidEclipseRequestException("Period outside EOP coverage"));
         mvc.perform(post("/api/eclipse/calculate").contentType(MediaType.APPLICATION_JSON).content(REQUEST))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("Période hors de la couverture EOP"))
+                .andExpect(jsonPath("$.error").value("Period outside EOP coverage"))
                 .andExpect(jsonPath("$.stackTrace").doesNotExist());
     }
 

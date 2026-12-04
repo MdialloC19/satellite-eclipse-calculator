@@ -12,6 +12,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class EclipseApiExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Map<String, String>> unreadableRequest(HttpMessageNotReadableException error) {
-        return ResponseEntity.badRequest().body(Map.of("error", "Corps JSON invalide ou types de champs incorrects"));
+        return ResponseEntity.badRequest().body(Map.of("error", "Invalid JSON body or field types"));
     }
 }
