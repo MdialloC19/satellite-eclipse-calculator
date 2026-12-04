@@ -77,7 +77,8 @@ def audit_file(path, source):
                 fail(path, prn, current, "duplicate position")
             seen.add(prn)
             xyz = tuple(float(value) for value in fields[2:5])
-            if len(xyz) != 3 or any(not math.isfinite(value) or abs(value) >= 999999 for value in xyz):
+            if (len(xyz) != 3 or xyz == (0.0, 0.0, 0.0)
+                    or any(not math.isfinite(value) or abs(value) >= 999999 for value in xyz)):
                 fail(path, prn, current, "missing or invalid coordinate")
             positions[prn].append((current, xyz))
     if len(epochs) != EXPECTED_EPOCHS_PER_DAY:

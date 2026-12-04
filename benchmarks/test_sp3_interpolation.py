@@ -37,7 +37,7 @@ class Sp3InterpolationTests(unittest.TestCase):
     def test_audit_reports_missing_duplicate_and_invalid_positions(self):
         header = ["#aP2003  9 22  0  0  0.00000000      96 ORBIT IGS00 HLM IGS",
                   "## 1237  86400.00000000   900.00000000 52904 0.0000000000000"]
-        for problem in ("missing", "duplicate", "invalid"):
+        for problem in ("missing", "duplicate", "invalid", "zero_vector"):
             with self.subTest(problem=problem), tempfile.TemporaryDirectory() as folder:
                 lines = header.copy()
                 for index in range(96):
@@ -46,8 +46,12 @@ class Sp3InterpolationTests(unittest.TestCase):
                     for prn in (14, 16, 28):
                         if problem == "missing" and index == 11 and prn == 14:
                             continue
-                        x = "999999.999999" if problem == "invalid" and index == 11 and prn == 14 else "10000.000000"
-                        position = f"P {prn:2d} {x} 20000.000000 30000.000000 0.000000"
+                        affected = index == 11 and prn == 14
+                        x = "999999.999999" if problem == "invalid" and affected else "10000.000000"
+                        y, z = "20000.000000", "30000.000000"
+                        if problem == "zero_vector" and affected:
+                            x, y, z = "0.000000", "0.000000", "0.000000"
+                        position = f"P {prn:2d} {x} {y} {z} 0.000000"
                         lines.append(position)
                         if problem == "duplicate" and index == 11 and prn == 14:
                             lines.append(position)

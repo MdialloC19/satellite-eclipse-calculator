@@ -128,6 +128,8 @@ The [cohort CSV](benchmarks/results/orbit-cohort.csv), [per-satellite and per-da
 
 SP3 interpolation was also tested by withholding known positions: at a 30-minute retained interval, the 8-point method has a **3.47 m median**, **4.22 m P95**, and **43.99 m maximum** reconstruction error, with the maximum near a cohort boundary. This does not measure eclipse timing error. The [per-satellite and per-day results](benchmarks/results/sp3-interpolation-summary.json) and [four-configuration figure](benchmarks/results/sp3-interpolation.svg) show the method's limits.
 
+A [two-page scientific note (French)](docs/sp3-interpolation-study.pdf) and its [LaTeX source](docs/sp3-interpolation-study.tex) explain the equations, protocol, results, and references.
+
 ![SP3 reconstruction error by interval and interpolation points](benchmarks/results/sp3-interpolation.svg)
 
 ![Measured TLE–IGS position difference over time](benchmarks/results/orbit-igs12371.svg)

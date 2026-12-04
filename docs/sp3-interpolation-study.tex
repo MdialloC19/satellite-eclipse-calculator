@@ -1,0 +1,90 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern,microtype}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[a4paper,margin=2.1cm]{geometry}
+\usepackage{hyperref,xurl}
+\usepackage{enumitem}
+\usepackage{caption}
+\hypersetup{colorlinks=true,urlcolor=blue!50!black,linkcolor=blue!50!black,citecolor=blue!50!black}
+\setlist[itemize]{leftmargin=1.5em,itemsep=1pt,topsep=2pt}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\captionsetup{font=small,labelfont=bf}
+
+\title{Interpolation des orbites SP3 :\\ contrôle par retrait de positions connues}
+\author{Moussa Diallo\\\small Satellite Eclipse Calculator}
+\date{4 décembre 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+\begin{abstract}
+Nous évaluons deux interpolations polynomiales locales sur cinq jours d'orbites finales IGS au format SP3-a. Le protocole, enregistré avant le calcul des erreurs, retire des positions connues et les reconstruit sans les utiliser dans l'ajustement. Avec un pas conservé de 30 minutes, la méthode à huit points donne une erreur spatiale médiane de 3,47 m et un 95\textsuperscript{e} percentile de 4,22 m sur 717 positions retirées ; son maximum est de 43,99 m près d'une borne de la cohorte. Ces nombres décrivent une erreur de reconstruction, et non une précision de datation des éclipses.
+\end{abstract}
+
+\section{Question et données}
+Le calculateur utilise des TLE pour prédire les entrées et sorties d'ombre d'un satellite. Une comparaison future avec des trajectoires précises exige des positions entre les époques SP3 natives. La question examinée ici est restreinte : \emph{quelle erreur commet une interpolation locale lorsqu'elle reconstruit une position SP3 volontairement masquée ?} Les fichiers sont des produits orbitaux finaux de l'International GNSS Service (IGS)~\cite{igs}. Leur format SP3-a représente les positions en kilomètres et les dates en temps GPS~\cite{sp3}.
+
+La cohorte figée couvre les PRN GPS G14, G16 et G28 du 22 au 26 septembre 2003. Chaque couple satellite--jour possède 96 positions espacées de 900 s, soit 1\,440 positions au total. Les cinq fichiers et leurs empreintes SHA-256 sont conservés dans \path{benchmarks/orbit-cohort-sources.json}. Avant interpolation, le script vérifie les empreintes, le repère IGS00, le nombre et l'ordre des époques, la cadence, les doublons, les coordonnées finies et les positions absentes. Le contrôle accepte les 15 séries ; il ne complète aucune donnée manquante. Les jours consécutifs sont joints par PRN pour éviter une rupture artificielle à minuit GPS.
+
+\section{Méthode fixée avant mesure}
+Soit $\mathbf r_i\in\mathbb R^3$ une position SP3, en kilomètres, à l'instant GPS $t_i$. Pour une cible $t$ non conservée, nous prenons $n\in\{4,8\}$ échantillons voisins parmi les seuls points conservés. Leurs abscisses normalisées sont $u_j=(t_j-t)/(900\,\mathrm{s})$. L'interpolant cartésien de Lagrange, évalué composante par composante, est
+\begin{equation}
+\widehat{\mathbf r}_{n}(t)=\sum_{j=1}^{n}\mathbf r_j\,L_j(0),\qquad
+L_j(0)=\prod_{\substack{k=1\\k\ne j}}^{n}\frac{-u_k}{u_j-u_k}.
+\label{eq:lagrange}
+\end{equation}
+Quatre points donnent un polynôme local de degré trois ; huit points, de degré sept. La formule est la forme de base de Lagrange ; la forme barycentrique étudiée par Berrut et Trefethen~\cite{berrut} est mathématiquement équivalente, mais \emph{n'est pas} celle implémentée ici. Le nombre de points est limité à huit, et les termes sont sommés avec \texttt{math.fsum}.
+
+Un point sur deux est conservé : l'espacement des points d'ajustement vaut alors 1\,800 s et les autres points servent à l'évaluation. Nous répétons l'expérience en conservant un point sur quatre, soit 3\,600 s, pour tester la sensibilité au pas. La fenêtre locale se décale près des extrémités. Toute cible située après le dernier point conservé est exclue ; aucune extrapolation n'est autorisée. Les mêmes cibles sont utilisées pour comparer les deux ordres.
+
+Pour chaque cible $t_i$, l'erreur spatiale et la différence entre méthodes sont, en mètres,
+\begin{equation}
+e_n(t_i)=1000\,\|\widehat{\mathbf r}_{n}(t_i)-\mathbf r_i\|_2,
+\qquad d(t_i)=1000\,\|\widehat{\mathbf r}_{8}(t_i)-\widehat{\mathbf r}_{4}(t_i)\|_2.
+\label{eq:error}
+\end{equation}
+Nous publions l'effectif $N$, la médiane, $\mathrm{RMSE}=\sqrt{N^{-1}\sum_i e_i^2}$, le P95 au rang supérieur $e_{(\lceil0{,}95N\rceil)}$ et le maximum. Les séries d'un même jour sont temporellement corrélées ; $N$ n'est pas un nombre d'expériences indépendantes.
+
+\section{Résultats mesurés}
+\begin{table}[h]
+\centering\small
+\caption{Erreur 3D contre les positions SP3 retirées. Les unités des quatre dernières colonnes sont des mètres.}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+Pas & Points & $N$ & Médiane & RMSE & P95 & Maximum \\
+\midrule
+30 min & 4 & 717 & 3\,616,9 & 3\,642,3 & 3\,932,9 & 6\,121,0 \\
+30 min & 8 & 717 & 3,47 & 5,1 & 4,22 & 43,99 \\
+60 min & 4 & 1\,071 & 42\,940,5 & 47\,190,5 & 60\,301,8 & 100\,991,8 \\
+60 min & 8 & 1\,071 & 591,9 & 1\,343,6 & 925,4 & 11\,569,6 \\
+\bottomrule
+\end{tabular}
+\label{tab:results}
+\end{table}
+
+À 30 minutes, huit points réduisent fortement l'erreur de reconstruction par rapport à quatre points. La différence médiane $d(t_i)$ entre les deux prédictions est de 3\,613,8 m à 30 minutes et de 42\,441,5 m à 60 minutes. Cette différence est un \emph{indicateur de sensibilité au choix de méthode}, pas une borne statistique de l'erreur. L'augmentation du pas à 60 minutes dégrade également les deux méthodes.
+
+Le maximum de 43,99 m pour huit points et 30 minutes est atteint près de la dernière borne, où la fenêtre polynomiale est asymétrique. Un diagnostic réalisé \emph{après} la mesure, excluant les deux premières et les deux dernières heures, donne un maximum de 4,26 m sur 696 points. Il ne remplace pas le maximum principal du tableau~\ref{tab:results}. Les 3\,576 erreurs élémentaires, 1\,788 différences entre méthodes, résumés par satellite et par jour, et la figure sont conservés dans \path{benchmarks/results/}.
+
+\section{Portée et reproduction}
+Les erreurs ci-dessus comparent l'interpolation aux points SP3 masqués. Elles ne mesurent ni l'incertitude physique des orbites IGS, ni l'erreur hors des époques observées, ni la précision horaire des éclipses. Les résultats caractérisent ce prototype cartésien ; son intégration à la recherche d'événements et la comparaison indépendante avec SPICE restent des étapes distinctes. Les grandes erreurs près des bornes exigent une règle explicite de couverture avant tout calcul d'événement.
+
+Depuis la racine du dépôt, exécuter les commandes suivantes après les tests du projet :
+\begin{verbatim}
+python3 benchmarks/validate_sp3_interpolation.py --check
+python3 -m unittest discover -s benchmarks \
+  -p test_sp3_interpolation.py
+\end{verbatim}
+La première recalcule les erreurs à partir des cinq SP3 versionnés, vérifie les empreintes et compare les fichiers publiés. La seconde teste notamment les positions manquantes, dupliquées et invalides.
+
+\begin{thebibliography}{9}\small
+\bibitem{sp3} P. R. Spofford et B. W. Remondi, \emph{The National Geodetic Survey Standard GPS Format SP3}, NOAA/NGS, spécification SP3-a. \url{https://files.igs.org/pub/data/format/sp3_docu.txt}.
+\bibitem{igs} International GNSS Service, \emph{IGS Products: Final Orbits}. \url{https://igs.org/products/}.
+\bibitem{berrut} J.-P. Berrut et L. N. Trefethen, « Barycentric Lagrange Interpolation », \emph{SIAM Review}, 46(3), 501--517, 2004. \href{https://doi.org/10.1137/S0036144502417715}{doi:10.1137/S0036144502417715}.
+\end{thebibliography}
+\end{document}

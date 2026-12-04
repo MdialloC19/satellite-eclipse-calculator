@@ -128,6 +128,8 @@ Le [CSV de cohorte](benchmarks/results/orbit-cohort.csv), son [résumé par sate
 
 L'interpolation SP3 a aussi été testée en retirant des positions connues : avec un pas de 30 minutes et 8 points, l'erreur de reconstruction est de **3,47 m en médiane**, **4,22 m au P95** et **43,99 m au maximum**, ce dernier près d'une borne de la cohorte. Ce test ne mesure pas les erreurs d'horaires d'éclipse. Les [résultats par satellite et par jour](benchmarks/results/sp3-interpolation-summary.json) et la [figure des quatre configurations](benchmarks/results/sp3-interpolation.svg) détaillent les limites de ce choix.
 
+La [note scientifique de deux pages](docs/sp3-interpolation-study.pdf) et son [source LaTeX](docs/sp3-interpolation-study.tex) exposent les équations, le protocole, les résultats et les références.
+
 ![Erreur de reconstruction SP3 selon le pas et le nombre de points](benchmarks/results/sp3-interpolation.svg)
 
 ![Écart de position TLE–IGS mesuré au fil du temps](benchmarks/results/orbit-igs12371.svg)
