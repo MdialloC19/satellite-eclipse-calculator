@@ -213,17 +213,17 @@ L’exemple GPS ci-dessous reprend un ancien TLE du guide. Ses deux sommes de co
 }
 ```
 
-Réponse attendue : `{"error":"TLE invalide : vérifiez le format, les identifiants et les sommes de contrôle"}`.
+Réponse attendue : `{"error":"Invalid TLE: check the format, identifiers, and checksums."}`.
 
 ### TLE absent
 
-Envoyez `{"tle":null,"startDate":"2022-03-26T00:00:00Z","endDate":"2022-03-26T04:00:00Z"}`. Réponse attendue : `{"error":"Le champ tle est requis"}`.
+Envoyez `{"tle":null,"startDate":"2022-03-26T00:00:00Z","endDate":"2022-03-26T04:00:00Z"}`. Réponse attendue : `{"error":"The tle field is required"}`.
 
 ### Dates inversées
 
-Reprenez la requête ISS valide et échangez `startDate` et `endDate`. Réponse attendue : `{"error":"startDate doit précéder endDate"}`.
+Reprenez la requête ISS valide et échangez `startDate` et `endDate`. Réponse attendue : `{"error":"startDate must be before endDate."}`.
 
-Les messages publics de l’API sont actuellement en français, y compris pour un client utilisant le guide anglais.
+Les messages d’erreur publics sont standardisés en anglais. Le présent guide reste en français, mais reproduit les réponses JSON réelles de l’API.
 
 ## Données TLE et dépannage
 
