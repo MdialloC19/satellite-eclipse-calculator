@@ -126,6 +126,10 @@ The software test suite covers HTTP errors, TLE and date validation, data covera
 
 The [cohort CSV](benchmarks/results/orbit-cohort.csv), [per-satellite and per-day summary](benchmarks/results/orbit-cohort-summary.json), and [source manifest](benchmarks/orbit-cohort-sources.json) document all 15 cases. The original G14 case on 22 September remains illustrated below: **3.44 km median**, **7.65 km P95**, and **7.83 km maximum** across 96 positions.
 
+SP3 interpolation was also tested by withholding known positions: at a 30-minute retained interval, the 8-point method has a **3.47 m median**, **4.22 m P95**, and **43.99 m maximum** reconstruction error, with the maximum near a cohort boundary. This does not measure eclipse timing error. The [per-satellite and per-day results](benchmarks/results/sp3-interpolation-summary.json) and [four-configuration figure](benchmarks/results/sp3-interpolation.svg) show the method's limits.
+
+![SP3 reconstruction error by interval and interpolation points](benchmarks/results/sp3-interpolation.svg)
+
 ![Measured TLE–IGS position difference over time](benchmarks/results/orbit-igs12371.svg)
 
 The second curve shows how the 96 differences are distributed. A value of 95% at 7.65 km means 95% of the sampled position differences are at or below that threshold; it does not mean 95% eclipse timing accuracy.
@@ -144,6 +148,7 @@ cp target/benchmark-orbit-igs12371.csv benchmarks/results/orbit-igs12371.csv
 python3 benchmarks/plot_orbit_pilot.py
 ./mvnw -B -ntp -Dtest=Sp3OrbitCohortBenchmarkTest test
 python3 benchmarks/summarize_orbit_cohort.py
+PYTHONDONTWRITEBYTECODE=1 python3 benchmarks/validate_sp3_interpolation.py --check
 ```
 
 ## Integration and project status
@@ -154,6 +159,6 @@ For startup failures, check the server log for the missing UTC, EOP, ITRF, or JP
 
 ## Contributing — help wanted
 
-We welcome help with [SP3 interpolation validation (#5)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/5) and [independent SPICE shadow-geometry validation (#6)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/6). The [eclipse-time comparison (#7)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/7) and [final statistical assessment (#8)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/8) follow those two foundations. Please comment on an issue before starting to coordinate scope. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, test commands, data requirements, and pull request guidance.
+We welcome help with [independent SPICE shadow-geometry validation (#6)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/6). The [eclipse-time comparison (#7)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/7) and [final statistical assessment (#8)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/8) follow. Please comment on an issue before starting to coordinate scope. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, test commands, data requirements, and pull request guidance.
 
 Original project code and documentation are licensed under [Apache-2.0](LICENSE). Third-party scientific data have separate source terms and attribution; see [DATA_SOURCES.md](DATA_SOURCES.md).

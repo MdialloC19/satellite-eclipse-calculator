@@ -1,9 +1,12 @@
 """Focused numerical and boundary checks for the SP3 holdout experiment."""
 
 import datetime as dt
+import hashlib
+import tempfile
 import unittest
+from pathlib import Path
 
-from validate_sp3_interpolation import interpolate, validation_cases
+from validate_sp3_interpolation import audit_file, interpolate, validation_cases
 
 
 class Sp3InterpolationTests(unittest.TestCase):
@@ -30,6 +33,30 @@ class Sp3InterpolationTests(unittest.TestCase):
         self.assertNotIn(origin + dt.timedelta(seconds=900 * 191), times)
         self.assertEqual(len(cases), 95)
         self.assertAlmostEqual(cases[47][2][0], 95.0)
+
+    def test_audit_reports_missing_duplicate_and_invalid_positions(self):
+        header = ["#aP2003  9 22  0  0  0.00000000      96 ORBIT IGS00 HLM IGS",
+                  "## 1237  86400.00000000   900.00000000 52904 0.0000000000000"]
+        for problem in ("missing", "duplicate", "invalid"):
+            with self.subTest(problem=problem), tempfile.TemporaryDirectory() as folder:
+                lines = header.copy()
+                for index in range(96):
+                    hour, minute = divmod(index * 15, 60)
+                    lines.append(f"*  2003  9 22 {hour:2d} {minute:2d}  0.00000000")
+                    for prn in (14, 16, 28):
+                        if problem == "missing" and index == 11 and prn == 14:
+                            continue
+                        x = "999999.999999" if problem == "invalid" and index == 11 and prn == 14 else "10000.000000"
+                        position = f"P {prn:2d} {x} 20000.000000 30000.000000 0.000000"
+                        lines.append(position)
+                        if problem == "duplicate" and index == 11 and prn == 14:
+                            lines.append(position)
+                path = Path(folder) / "test.sp3"
+                path.write_text("\n".join(lines) + "\n")
+                source = {"gps_date": "2003-09-22",
+                          "plaintext_sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+                with self.assertRaisesRegex(ValueError, "test.sp3 G14 2003-09-22 02:45:00"):
+                    audit_file(path, source)
 
 
 if __name__ == "__main__":

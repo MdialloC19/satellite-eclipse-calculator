@@ -126,6 +126,10 @@ La suite logicielle couvre les erreurs HTTP, la validation des TLE et des dates,
 
 Le [CSV de cohorte](benchmarks/results/orbit-cohort.csv), son [résumé par satellite et journée](benchmarks/results/orbit-cohort-summary.json) et le [manifeste des sources](benchmarks/orbit-cohort-sources.json) permettent d'examiner les 15 cas. Le premier cas G14 du 22 septembre reste illustré ci-dessous : **3,44 km en médiane**, **7,65 km au P95** et **7,83 km au maximum** sur 96 positions.
 
+L'interpolation SP3 a aussi été testée en retirant des positions connues : avec un pas de 30 minutes et 8 points, l'erreur de reconstruction est de **3,47 m en médiane**, **4,22 m au P95** et **43,99 m au maximum**, ce dernier près d'une borne de la cohorte. Ce test ne mesure pas les erreurs d'horaires d'éclipse. Les [résultats par satellite et par jour](benchmarks/results/sp3-interpolation-summary.json) et la [figure des quatre configurations](benchmarks/results/sp3-interpolation.svg) détaillent les limites de ce choix.
+
+![Erreur de reconstruction SP3 selon le pas et le nombre de points](benchmarks/results/sp3-interpolation.svg)
+
 ![Écart de position TLE–IGS mesuré au fil du temps](benchmarks/results/orbit-igs12371.svg)
 
 La deuxième courbe montre la répartition des 96 écarts. Une proportion de 95 % à 7,65 km signifie qu’environ 95 % des positions comparées présentent un écart inférieur ou égal à cette valeur ; cela ne signifie pas une précision de 95 % sur les horaires d’éclipse.
@@ -144,6 +148,7 @@ cp target/benchmark-orbit-igs12371.csv benchmarks/results/orbit-igs12371.csv
 python3 benchmarks/plot_orbit_pilot.py
 ./mvnw -B -ntp -Dtest=Sp3OrbitCohortBenchmarkTest test
 python3 benchmarks/summarize_orbit_cohort.py
+PYTHONDONTWRITEBYTECODE=1 python3 benchmarks/validate_sp3_interpolation.py --check
 ```
 
 ## Intégration et état du projet
@@ -154,6 +159,6 @@ Si le démarrage échoue, vérifier dans les journaux les composants UTC, EOP, I
 
 ## Contribuer — aide recherchée
 
-Nous cherchons de l’aide pour [valider l’interpolation SP3 (#5)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/5) et [construire la référence indépendante SPICE (#6)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/6). La [comparaison des horaires d’éclipse (#7)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/7) et le [bilan statistique final (#8)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/8) dépendent de ces premières étapes. Signalez sur l’issue le périmètre que vous souhaitez prendre. Le [guide de contribution](CONTRIBUTING.md) explique l’installation, les tests, les données et les PR.
+Nous cherchons de l’aide pour [construire la référence indépendante SPICE (#6)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/6). La [comparaison des horaires d’éclipse (#7)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/7) et le [bilan statistique final (#8)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/8) suivront. Signalez sur l’issue le périmètre que vous souhaitez prendre. Le [guide de contribution](CONTRIBUTING.md) explique l’installation, les tests, les données et les PR.
 
 Le code et la documentation originaux du projet sont sous [licence Apache-2.0](LICENSE). Les données scientifiques tierces ont leurs propres conditions et attributions, détaillées dans [DATA_SOURCES.md](DATA_SOURCES.md).
