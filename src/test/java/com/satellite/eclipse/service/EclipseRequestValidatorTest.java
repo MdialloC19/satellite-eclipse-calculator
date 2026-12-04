@@ -60,7 +60,7 @@ class EclipseRequestValidatorTest {
         assertDoesNotThrow(() -> validator.validate(request));
         request.setEndDate(request.getEndDate().plusNanos(1));
         assertThat(assertThrows(InvalidEclipseRequestException.class, () -> validator.validate(request)))
-                .hasMessageContaining("durée maximale");
+                .hasMessageContaining("maximum allowed duration");
     }
 
     @Test
@@ -71,7 +71,7 @@ class EclipseRequestValidatorTest {
         assertDoesNotThrow(() -> validator.validate(request));
         request.setEndDate(request.getEndDate().plusNanos(1));
         assertThat(assertThrows(InvalidEclipseRequestException.class, () -> validator.validate(request)))
-                .hasMessageContaining("budget maximal");
+                .hasMessageContaining("maximum sample count");
     }
 
     @Test
@@ -82,7 +82,7 @@ class EclipseRequestValidatorTest {
         request.setEndDate(Instant.parse("2017-01-01T00:00:00Z"));
         var oneDay = new EclipseRequestValidator(loader, 1, 100000, 14);
         assertThat(assertThrows(InvalidEclipseRequestException.class, () -> oneDay.validate(request)))
-                .hasMessageContaining("durée maximale");
+                .hasMessageContaining("maximum allowed duration");
     }
 
     @Test
@@ -94,7 +94,7 @@ class EclipseRequestValidatorTest {
         request.setStepInSeconds(1);
         var budget = new EclipseRequestValidator(loader, 7, 86401, 14);
         assertThat(assertThrows(InvalidEclipseRequestException.class, () -> budget.validate(request)))
-                .hasMessageContaining("budget maximal");
+                .hasMessageContaining("maximum sample count");
     }
 
     @Test
@@ -106,12 +106,12 @@ class EclipseRequestValidatorTest {
         assertDoesNotThrow(() -> validator.validate(request));
         request.setEndDate(request.getEndDate().plusNanos(1));
         assertThat(assertThrows(InvalidEclipseRequestException.class, () -> validator.validate(request)))
-                .hasMessageContaining("époque du TLE");
+                .hasMessageContaining("TLE epoch");
 
         request.setStartDate(START.minusSeconds(14 * 86400).minusNanos(1));
         request.setEndDate(START.minusSeconds(14 * 86400 - 3600));
         assertThat(assertThrows(InvalidEclipseRequestException.class, () -> validator.validate(request)))
-                .hasMessageContaining("époque du TLE");
+                .hasMessageContaining("TLE epoch");
     }
 
     @ParameterizedTest

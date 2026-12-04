@@ -35,26 +35,26 @@ public class EclipseRequestValidator {
 
     public ValidatedRequest validate(EclipseRequest request) {
         if (request == null || request.getTleData() == null) {
-            throw new InvalidEclipseRequestException("Le champ tle est requis");
+            throw new InvalidEclipseRequestException("The tle field is required");
         }
         Instant start = request.getStartDate();
         Instant end = request.getEndDate();
         if (start == null || end == null) {
-            throw new InvalidEclipseRequestException("startDate et endDate sont requis");
+            throw new InvalidEclipseRequestException("startDate and endDate are required");
         }
         if (!start.isBefore(end)) {
-            throw new InvalidEclipseRequestException("startDate doit précéder endDate");
+            throw new InvalidEclipseRequestException("startDate must be before endDate.");
         }
         if (Duration.between(start, end).compareTo(maxDuration) > 0) {
-            throw new InvalidEclipseRequestException("La fenêtre de calcul dépasse la durée maximale autorisée");
+            throw new InvalidEclipseRequestException("The calculation window exceeds the maximum allowed duration");
         }
         int step = request.getStepInSeconds();
         if (step <= 0) {
-            throw new InvalidEclipseRequestException("stepInSeconds doit être un entier strictement positif");
+            throw new InvalidEclipseRequestException("stepInSeconds must be a positive integer");
         }
         String name = request.getTleData().getSatelliteName();
         if (name != null && (name.length() > 128 || name.codePoints().anyMatch(Character::isISOControl))) {
-            throw new InvalidEclipseRequestException("satelliteName doit contenir au plus 128 caractères sans contrôle");
+            throw new InvalidEclipseRequestException("satelliteName must contain at most 128 characters and no control characters");
         }
 
         var utc = dataLoader.getDataContext().getTimeScales().getUTC();
@@ -63,17 +63,17 @@ public class EclipseRequestValidator {
             String line1 = request.getTleData().getLine1();
             String line2 = request.getTleData().getLine2();
             if (!TLE.isFormatOK(line1, line2)) {
-                throw new InvalidEclipseRequestException("Les deux lignes TLE doivent respecter le format de 69 caractères");
+                throw new InvalidEclipseRequestException("Both TLE lines must use the 69-character format");
             }
             tle = new TLE(line1, line2, utc);
         } catch (OrekitException | IllegalArgumentException e) {
             throw new InvalidEclipseRequestException(
-                    "TLE invalide : vérifiez le format, les identifiants et les sommes de contrôle");
+                    "Invalid TLE: check the format, identifiers, and checksums.");
         }
         if (!Double.isFinite(tle.getMeanMotion()) || tle.getMeanMotion() <= 0
                 || !Double.isFinite(tle.getI()) || tle.getI() < 0 || tle.getI() > Math.PI
                 || !Double.isFinite(tle.getE()) || tle.getE() < 0 || tle.getE() >= 1) {
-            throw new InvalidEclipseRequestException("Les paramètres orbitaux du TLE sont invalides");
+            throw new InvalidEclipseRequestException("The TLE orbital parameters are invalid");
         }
 
         dataLoader.validateCoverage(start, end);
@@ -82,15 +82,15 @@ public class EclipseRequestValidator {
         double duration = endDate.durationFrom(startDate);
         // Orekit accounts for UTC leap seconds, unlike java.time.Duration.
         if (duration > maxDuration.getSeconds()) {
-            throw new InvalidEclipseRequestException("La fenêtre de calcul dépasse la durée maximale autorisée");
+            throw new InvalidEclipseRequestException("The calculation window exceeds the maximum allowed duration");
         }
         if (Math.ceil(duration / step) + 1 > maxSamples) {
-            throw new InvalidEclipseRequestException("La durée et le pas dépassent le budget maximal de points");
+            throw new InvalidEclipseRequestException("The duration and step exceed the maximum sample count");
         }
         if (Math.abs(startDate.durationFrom(tle.getDate())) > maxTleOffsetSeconds
                 || Math.abs(endDate.durationFrom(tle.getDate())) > maxTleOffsetSeconds) {
             throw new InvalidEclipseRequestException(
-                    "La période demandée est trop éloignée de l'époque du TLE");
+                    "The requested period is too far from the TLE epoch");
         }
         return new ValidatedRequest(tle, start, end, startDate, endDate, step);
     }

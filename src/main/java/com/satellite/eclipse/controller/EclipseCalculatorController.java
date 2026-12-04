@@ -39,7 +39,7 @@ public class EclipseCalculatorController {
     @PostMapping("/calculate")
     public ResponseEntity<?> calculateEclipsePeriods(@RequestBody EclipseRequest request) {
         if (request == null || request.getTleData() == null) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Le champ tle est requis"));
+            return ResponseEntity.badRequest().body(Map.of("error", "The tle field is required"));
         }
         try {
             List<EclipsePeriod> eclipsePeriods = eclipseCalculatorService.calculateEclipsePeriods(request);
@@ -50,7 +50,7 @@ public class EclipseCalculatorController {
             String requestId = UUID.randomUUID().toString();
             log.error("Erreur lors du calcul des périodes d'éclipse [requestId={}]", requestId, e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(
-                    "error", "Erreur lors du calcul des périodes d'éclipse",
+                    "error", "Eclipse calculation failed",
                     "requestId", requestId));
         }
     }

@@ -130,10 +130,10 @@ public class OrekitDataLoader {
     /** Refuse EOP extrapolation and check that solar data exists at both endpoints. */
     public void validateCoverage(Instant start, Instant end) {
         if (start == null || end == null) {
-            throw new InvalidEclipseRequestException("startDate et endDate sont requis");
+            throw new InvalidEclipseRequestException("startDate and endDate are required");
         }
         if (!start.isBefore(end)) {
-            throw new InvalidEclipseRequestException("startDate doit précéder endDate");
+            throw new InvalidEclipseRequestException("startDate must be before endDate.");
         }
         LazyLoadedDataContext context = getDataContext();
         UTCScale utc = context.getTimeScales().getUTC();
@@ -142,7 +142,7 @@ public class OrekitDataLoader {
         // A nanosecond outside the range must not be rounded back into it.
         if (start.isBefore(first) || end.isAfter(last)) {
             throw new InvalidEclipseRequestException(
-                    "La période demandée est hors de la couverture EOP : " + first + " à " + last);
+                    "The requested period is outside EOP coverage: " + first + " to " + last);
         }
         try {
             checkSun(context, new AbsoluteDate(start.toString(), utc));
@@ -150,7 +150,7 @@ public class OrekitDataLoader {
         } catch (OrekitException e) {
             if (isEphemerisCoverageError(e)) {
                 throw new InvalidEclipseRequestException(
-                        "Les éphémérides du Soleil ne couvrent pas la période demandée");
+                        "The solar ephemerides do not cover the requested period");
             }
             throw e;
         }

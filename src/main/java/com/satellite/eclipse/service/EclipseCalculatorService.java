@@ -144,7 +144,7 @@ public class EclipseCalculatorService {
         } catch (OrekitException e) {
             if (OrekitDataLoader.isEphemerisCoverageError(e)) {
                 throw new InvalidEclipseRequestException(
-                        "Les éphémérides ne couvrent pas toute la période demandée");
+                        "The ephemerides do not cover the entire requested period");
             }
             throw e;
         } catch (Exception e) {

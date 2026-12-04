@@ -62,6 +62,30 @@ class EclipseApiValidationTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].eclipseType").value("umbra"));
     }
 
+    @Test
+    void documentedEnglishBadRequestMessagesMatchTheApi() throws Exception {
+        ObjectNode missingTle = EclipseTestFixtures.json(mapper);
+        missingTle.putNull("tle");
+        mvc.perform(post("/api/eclipse/calculate").contentType(MediaType.APPLICATION_JSON)
+                        .content(missingTle.toString()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("The tle field is required"));
+
+        ObjectNode reversedDates = EclipseTestFixtures.json(mapper);
+        reversedDates.put("endDate", START.minusSeconds(1).toString());
+        mvc.perform(post("/api/eclipse/calculate").contentType(MediaType.APPLICATION_JSON)
+                        .content(reversedDates.toString()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("startDate must be before endDate."));
+
+        ObjectNode badChecksum = EclipseTestFixtures.json(mapper);
+        tle(badChecksum).put("line1", LINE1.substring(0, 68) + "0");
+        mvc.perform(post("/api/eclipse/calculate").contentType(MediaType.APPLICATION_JSON)
+                        .content(badChecksum.toString()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Invalid TLE: check the format, identifiers, and checksums."));
+    }
+
     @ParameterizedTest(name = "{0}")
     @MethodSource("invalidRequests")
     void invalidRequestsAreClientErrorsWithoutJavaDiagnostics(String description, String body) throws Exception {

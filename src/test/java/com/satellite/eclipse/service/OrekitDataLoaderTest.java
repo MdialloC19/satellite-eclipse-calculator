@@ -87,7 +87,7 @@ class OrekitDataLoaderTest {
         Instant end = loader.getEopCoverage().end();
         assertThat(assertThrows(InvalidEclipseRequestException.class,
                 () -> loader.validateCoverage(end.minusSeconds(60), end.plusNanos(1))))
-                .hasMessageContaining("couverture EOP");
+                .hasMessageContaining("EOP coverage");
     }
 
     @Test
@@ -97,7 +97,7 @@ class OrekitDataLoaderTest {
         Instant start = loader.getEopCoverage().start();
         assertThat(assertThrows(InvalidEclipseRequestException.class,
                 () -> loader.validateCoverage(start.minusNanos(1), start.plusSeconds(60))))
-                .hasMessageContaining("couverture EOP");
+                .hasMessageContaining("EOP coverage");
     }
 
     @Test
@@ -106,7 +106,7 @@ class OrekitDataLoaderTest {
         loader.initialize();
         assertThat(assertThrows(InvalidEclipseRequestException.class, () -> loader.validateCoverage(
                 Instant.parse("1975-01-01T00:00:00Z"), Instant.parse("1975-01-02T00:00:00Z"))))
-                .hasMessageContaining("Soleil");
+                .hasMessageContaining("solar ephemerides");
     }
 
     @Test

@@ -1,18 +1,20 @@
-# Guide de Test de l'API Eclipse Calculator
+# Guide de test de l’API Eclipse Calculator
 
-Ce document contient les informations nécessaires pour tester l'API REST du calculateur d'éclipses satellite, incluant des exemples de requêtes et de données TLE pour divers satellites.
+Ce guide permet de tester l’API REST du calculateur d’éclipses. Les TLE ci-dessous sont des exemples **figés**, à utiliser avec les dates indiquées. Une requête acceptée vérifie le fonctionnement de l’API ; elle ne prouve ni la provenance du TLE ni la précision scientifique des instants d’éclipse.
 
-## Informations de Base sur l'API
+## Démarrer le service
 
-- **URL de base**: `http://localhost:8081/satellite-eclipse/api`
-- **Endpoint principal**: `/eclipse/calculate`
-- **Méthode HTTP**: POST
-- **Format de données**: JSON
-- **Dépendances**: Bibliothèque Orekit pour les calculs orbitaux et les données astronomiques
+Java 17 est nécessaire. Depuis la racine du dépôt, lancez le service avec le wrapper Maven :
 
-## Modèles de Données pour les Requêtes
+```bash
+./mvnw spring-boot:run
+```
 
-### Format de Requête
+Sous Windows (Invite de commandes ou PowerShell), utilisez `mvnw.cmd spring-boot:run`. Le premier lancement peut télécharger Maven et ses dépendances. Les données Orekit livrées avec le dépôt doivent rester accessibles depuis le répertoire courant ; voir les [instructions de démarrage](../README.md#démarrage-local).
+
+L’API écoute par défaut sur `http://localhost:8081/satellite-eclipse/api/eclipse/calculate`. La méthode est `POST` et le corps est un objet JSON.
+
+## Format de la requête
 
 ```json
 {
@@ -22,57 +24,182 @@ Ce document contient les informations nécessaires pour tester l'API REST du cal
     "line2": "DEUXIÈME_LIGNE_TLE"
   },
   "startDate": "DATE_DÉBUT_ISO8601",
-  "endDate": "DATE_FIN_ISO8601"
+  "endDate": "DATE_FIN_ISO8601",
+  "stepInSeconds": 60
 }
 ```
 
-### Exemples de Données TLE
+`tle`, `startDate` et `endDate` sont requis. Les deux lignes TLE doivent avoir 69 caractères, des sommes de contrôle valides et le même identifiant de satellite. Les dates sont des instants ISO 8601 et `startDate` doit précéder `endDate`. `stepInSeconds` est un entier positif facultatif, égal à `60` par défaut. Il définit le pas d’échantillonnage, **pas** la précision des instants détectés.
 
-Voici des exemples de données TLE pour différents satellites que vous pouvez utiliser pour tester l'API:
+Par défaut, la fenêtre demandée ne peut pas dépasser 7 jours ou 100 000 échantillons ; ses deux extrémités doivent être à 14 jours au plus de l’époque du TLE. Cette limite est une règle de l’API, pas une garantie de précision orbitale. La [couverture des données Orekit](../README.md#données-orekit) impose aussi ses propres bornes.
 
-#### 1. Station Spatiale Internationale (ISS)
+## Exemples acceptés par l’API
+
+Les quatre requêtes suivantes ont été exécutées contre le service avec le jeu de données du dépôt. Gardez les dates proches de l’époque indiquée dans chaque TLE ; ne remplacez pas seulement les dates par la date du jour.
+
+### ISS : exemple historique de 2022
+
+Enregistrez cet objet dans `request.json` pour exécuter les commandes de la section suivante :
 
 ```json
 {
   "tle": {
     "satelliteName": "ISS (ZARYA)",
-    "line1": "1 25544U 98067A   22085.41476591  .00007277  00000-0  13908-3 0  9990",
-    "line2": "2 25544  51.6449 336.4797 0005408  61.7847  47.9568 15.49454906334473"
+    "line1": "1 25544U 98067A   22085.41476591  .00007277  00000-0  13908-3 0  9991",
+    "line2": "2 25544  51.6449 336.4797 0005408  61.7847  47.9568 15.49454906334477"
   },
-  "startDate": "2025-03-25T00:00:00Z",
-  "endDate": "2025-03-26T00:00:00Z"
+  "startDate": "2022-03-26T00:00:00Z",
+  "endDate": "2022-03-26T04:00:00Z",
+  "stepInSeconds": 60
 }
 ```
 
-#### 2. Satellite Météorologique NOAA-19
+### NOAA-19 : exemple figé de 2026
 
 ```json
 {
   "tle": {
     "satelliteName": "NOAA 19",
-    "line1": "1 33591U 09005A   25084.51023600  .00000082  00000-0  67956-4 0  9990",
-    "line2": "2 33591  99.1709 149.6914 0013503 297.9226  62.0429 14.12432383828952"
+    "line1": "1 33591U 09005A   26335.88484444  .00000006  00000-0  27296-4 0  9994",
+    "line2": "2 33591  98.9357  46.7278 0012759 275.9814  83.9904 14.13496288918173"
   },
-  "startDate": "2025-03-25T00:00:00Z",
-  "endDate": "2025-03-26T00:00:00Z"
+  "startDate": "2026-12-01T00:00:00Z",
+  "endDate": "2026-12-02T12:00:00Z",
+  "stepInSeconds": 60
 }
 ```
 
-#### 3. Satellite d'Observation de la Terre Sentinel-2A
+### Sentinel-2A : exemple figé de 2026
 
 ```json
 {
   "tle": {
     "satelliteName": "SENTINEL-2A",
-    "line1": "1 40697U 15028A   25084.47617259 -.00000016  00000-0  21213-4 0  9997",
-    "line2": "2 40697  98.5686 131.0303 0001113  82.1501 278.9845 14.30820665510128"
+    "line1": "1 40697U 15028A   26335.90686093 -.00000089  00000-0 -17244-4 0  9993",
+    "line2": "2 40697  98.5650  48.2955 0001226  92.4093 267.7231 14.30820404597715"
   },
-  "startDate": "2025-03-25T00:00:00Z",
-  "endDate": "2025-03-26T00:00:00Z"
+  "startDate": "2026-12-01T00:00:00Z",
+  "endDate": "2026-12-02T12:00:00Z",
+  "stepInSeconds": 10
 }
 ```
 
-#### 4. Satellite GPS IIR-M (PRN 07)
+### Iridium-133 : exemple figé de 2025
+
+```json
+{
+  "tle": {
+    "satelliteName": "IRIDIUM 133",
+    "line1": "1 43571U 18061F   25084.51862997  .00000069  00000-0  17697-4 0  9991",
+    "line2": "2 43571  86.3994 189.6022 0002036  89.9756 270.1679 14.34217841345968"
+  },
+  "startDate": "2025-03-25T00:00:00Z",
+  "endDate": "2025-03-25T12:00:00Z",
+  "stepInSeconds": 60
+}
+```
+
+## Envoyer la requête ISS
+
+Après avoir enregistré le JSON de l’ISS dans `request.json`, choisissez l’un des outils suivants. Python `requests`, Node.js et Postman sont facultatifs et nécessitent leur propre installation.
+
+### cURL
+
+```bash
+curl --fail-with-body -sS \
+  -H 'Content-Type: application/json' \
+  --data-binary @request.json \
+  http://localhost:8081/satellite-eclipse/api/eclipse/calculate
+```
+
+### PowerShell
+
+```powershell
+Invoke-RestMethod -Method Post `
+  -Uri 'http://localhost:8081/satellite-eclipse/api/eclipse/calculate' `
+  -ContentType 'application/json' `
+  -InFile 'request.json'
+```
+
+### Python avec `requests`
+
+```python
+import json
+import requests
+
+with open("request.json", encoding="utf-8") as file:
+    payload = json.load(file)
+
+response = requests.post(
+    "http://localhost:8081/satellite-eclipse/api/eclipse/calculate",
+    json=payload,
+    timeout=30,
+)
+print(response.status_code)
+print(response.json())
+```
+
+### JavaScript avec Node.js 18 ou plus récent
+
+```javascript
+const fs = require('node:fs');
+const payload = JSON.parse(fs.readFileSync('request.json', 'utf8'));
+
+fetch('http://localhost:8081/satellite-eclipse/api/eclipse/calculate', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(payload),
+})
+  .then(async response => {
+    console.log(response.status);
+    console.log(await response.json());
+  })
+  .catch(console.error);
+```
+
+### Postman
+
+Créez une requête `POST` vers l’URL complète, choisissez **Body → raw → JSON**, collez le contenu de `request.json`, puis cliquez sur **Send**.
+
+## Réponse attendue
+
+La requête ISS renvoie HTTP `200` et un **tableau** d’intervalles. Avec les données livrées dans le dépôt, la réponse est :
+
+```json
+[
+  {
+    "entryTime": "2022-03-26T00:45:23.638Z",
+    "exitTime": "2022-03-26T01:20:30.989Z",
+    "durationMinutes": 35.12251666666667,
+    "eclipseType": "umbra"
+  },
+  {
+    "entryTime": "2022-03-26T02:18:21.142Z",
+    "exitTime": "2022-03-26T02:53:27.376Z",
+    "durationMinutes": 35.103899999999996,
+    "eclipseType": "umbra"
+  },
+  {
+    "entryTime": "2022-03-26T03:51:18.666Z",
+    "exitTime": "2022-03-26T04:00:00Z",
+    "durationMinutes": 8.688899999999999,
+    "eclipseType": "umbra"
+  }
+]
+```
+
+Chaque objet contient `entryTime`, `exitTime`, `durationMinutes` et `eclipseType`. L’API ne renvoie pas d’objet enveloppe contenant `satellite`, `eclipses` ou `totalEclipseDurationMinutes`.
+
+Le dernier intervalle se termine exactement à `endDate` : il est **coupé par la fenêtre demandée**. Cette borne ne correspond pas nécessairement à la sortie physique de l’ombre. La même remarque vaut pour un intervalle déjà en cours à `startDate`. La précision des instants d’entrée et de sortie reste à valider indépendamment.
+
+## Vérifier les erreurs HTTP 400
+
+Ces exemples sont des **tests négatifs volontaires**. La réponse `400` signifie que l’API rejette une requête invalide comme prévu.
+Pour les rejouer, remplacez le contenu de `request.json` par le corps indiqué et relancez la commande cURL. Avec `--fail-with-body`, cURL affiche l’erreur JSON et renvoie aussi un code de sortie non nul.
+
+### TLE GPS à sommes de contrôle invalides
+
+L’exemple GPS ci-dessous reprend un ancien TLE du guide. Ses deux sommes de contrôle sont invalides : il doit produire HTTP `400`, et non un calcul d’éclipse.
 
 ```json
 {
@@ -86,159 +213,23 @@ Voici des exemples de données TLE pour différents satellites que vous pouvez u
 }
 ```
 
-#### 5. Satellite de Communication Iridium-133
+Réponse attendue : `{"error":"Invalid TLE: check the format, identifiers, and checksums."}`.
 
-```json
-{
-  "tle": {
-    "satelliteName": "IRIDIUM 133",
-    "line1": "1 43571U 18061F   25084.51862997  .00000069  00000-0  17697-4 0  9991",
-    "line2": "2 43571  86.3994 189.6022 0002036  89.9756 270.1679 14.34217841345968"
-  },
-  "startDate": "2025-03-25T00:00:00Z",
-  "endDate": "2025-03-25T12:00:00Z"
-}
-```
+### TLE absent
 
-## Méthodes pour Tester l'API
+Envoyez `{"tle":null,"startDate":"2022-03-26T00:00:00Z","endDate":"2022-03-26T04:00:00Z"}`. Réponse attendue : `{"error":"The tle field is required"}`.
 
-### 1. Utilisation de cURL
+### Dates inversées
 
-Voici comment tester l'API en utilisant cURL:
+Reprenez la requête ISS valide et échangez `startDate` et `endDate`. Réponse attendue : `{"error":"startDate must be before endDate."}`.
 
-```bash
-curl -X POST http://localhost:8081/satellite-eclipse/api/eclipse/calculate \
-  -H "Content-Type: application/json" \
-  -d '{
-    "tle": {
-      "satelliteName": "ISS (ZARYA)",
-      "line1": "1 25544U 98067A   22085.41476591  .00007277  00000-0  13908-3 0  9990",
-      "line2": "2 25544  51.6449 336.4797 0005408  61.7847  47.9568 15.49454906334473"
-    },
-    "startDate": "2025-03-25T00:00:00Z",
-    "endDate": "2025-03-26T00:00:00Z"
-  }'
-```
+Les messages d’erreur publics sont standardisés en anglais. Le présent guide reste en français, mais reproduit les réponses JSON réelles de l’API.
 
-### 2. Utilisation de Python avec requests
+## Données TLE et dépannage
 
-```python
-import requests
-import json
+Pour de nouveaux calculs, obtenez un TLE proche de la fenêtre étudiée auprès de [CelesTrak](https://celestrak.org/NORAD/elements/) ou de [Space-Track](https://www.space-track.org/) (compte requis). Les TLE figés ci-dessus servent aux tests fonctionnels ; ils ne constituent pas une référence de précision orbitale ou d’éclipse. Pour valider scientifiquement les résultats, suivez le [plan de validation](plan-validation-scientifique.md).
 
-url = "http://localhost:8081/satellite-eclipse/api/eclipse/calculate"
-
-payload = {
-    "tle": {
-      "satelliteName": "ISS (ZARYA)",
-      "line1": "1 25544U 98067A   22085.41476591  .00007277  00000-0  13908-3 0  9990",
-      "line2": "2 25544  51.6449 336.4797 0005408  61.7847  47.9568 15.49454906334473"
-    },
-    "startDate": "2025-03-25T00:00:00Z",
-    "endDate": "2025-03-26T00:00:00Z"
-}
-
-headers = {
-    "Content-Type": "application/json"
-}
-
-response = requests.post(url, headers=headers, data=json.dumps(payload))
-
-print(response.status_code)
-print(response.json())
-```
-
-### 3. Utilisation de JavaScript avec fetch
-
-```javascript
-const url = 'http://localhost:8081/satellite-eclipse/api/eclipse/calculate';
-
-const data = {
-    tle: {
-      satelliteName: "ISS (ZARYA)",
-      line1: "1 25544U 98067A   22085.41476591  .00007277  00000-0  13908-3 0  9990",
-      line2: "2 25544  51.6449 336.4797 0005408  61.7847  47.9568 15.49454906334473"
-    },
-    startDate: "2025-03-25T00:00:00Z",
-    endDate: "2025-03-26T00:00:00Z"
-};
-
-fetch(url, {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json',
-  },
-  body: JSON.stringify(data),
-})
-.then(response => response.json())
-.then(data => console.log(data))
-.catch((error) => console.error('Error:', error));
-```
-
-### 4. Utilisation de Postman
-
-1. Ouvrez Postman
-2. Créez une nouvelle requête POST
-3. Entrez l'URL: `http://localhost:8081/satellite-eclipse/api/eclipse/calculate`
-4. Allez dans l'onglet "Body"
-5. Sélectionnez "raw" et "JSON"
-6. Copiez-collez un des exemples JSON ci-dessus
-7. Cliquez sur "Send"
-
-## Format de Réponse Attendu
-
-```json
-{
-  "satellite": "NOM_DU_SATELLITE",
-  "eclipses": [
-    {
-      "entryTime": "DATE_ENTRÉE_ISO8601",
-      "exitTime": "DATE_SORTIE_ISO8601",
-      "durationMinutes": DURÉE_EN_MINUTES
-    },
-    ...
-  ],
-  "totalEclipseDurationMinutes": DURÉE_TOTALE_EN_MINUTES
-}
-```
-
-## Où Trouver des Données TLE à Jour
-
-Pour obtenir des données TLE à jour pour vos tests, vous pouvez consulter ces sources:
-
-1. **CelesTrak**: [https://celestrak.org/NORAD/elements/](https://celestrak.org/NORAD/elements/)
-2. **Space-Track**: [https://www.space-track.org/](https://www.space-track.org/) (nécessite une inscription)
-3. **N2YO**: [https://www.n2yo.com/](https://www.n2yo.com/)
-
-## Conseils pour le Test
-
-1. **Période de Calcul**: Pour voir plusieurs éclipses, choisissez une période d'au moins 24 heures
-2. **Actualité des TLE**: Utilisez des TLE récents pour une meilleure précision
-3. **Orbites Diverses**: Testez avec différents types d'orbites (LEO, MEO, GEO) pour voir les différences dans les périodes d'éclipses
-4. **Validation**: Vous pouvez valider vos résultats en les comparant avec ceux d'autres outils comme STK (Systems Tool Kit) ou GMAT (General Mission Analysis Tool)
-
-## Dépannage
-
-### Problèmes Courants
-
-1. **HTTP 400 (Bad Request)**: Vérifiez le format de votre JSON et assurez-vous que les dates sont au format ISO 8601
-2. **HTTP 404 (Not Found)**: Vérifiez l'URL de l'API et le contexte de l'application
-3. **HTTP 500 (Server Error)**: Vérifiez les logs du serveur pour plus de détails
-
-### Erreurs liées aux données Orekit
-
-Le service contrôle le répertoire configuré, UTC, EOP et les éphémérides solaires au démarrage. En cas d’échec, consulter le diagnostic serveur avec le chemin et le composant en cause, puis corriger le jeu de données et redémarrer.
-
-Le jeu par défaut est `orekit-data-master/`. Les paramètres `orekit.data.path` et `orekit.data.validation-date` (ou `OREKIT_DATA_PATH` et `OREKIT_DATA_VALIDATION_DATE`) sont détaillés dans le [README](../README.md#données-orekit). La date de contrôle doit être couverte par les EOP et les éphémérides ; vérifier aussi la couverture des dates des requêtes.
-
-Les mises à jour sont préparées hors de l’application. Les fichiers approximatifs générés auparavant en secours ne sont plus acceptés comme remplacement des données officielles.
-
-### Comment Debugger
-
-Si vous rencontrez des problèmes, vérifiez:
-
-1. Que le serveur est en cours d'exécution
-2. Que les données TLE sont valides
-3. Que la période demandée n'est pas trop longue (essayez de la réduire à 24-48 heures)
-4. Les logs du serveur pour des indications sur l'erreur (augmentez le niveau de log à DEBUG pour plus de détails)
-5. Que les fichiers de données Orekit sont correctement configurés et accessibles
+- **HTTP 400** : vérifiez le JSON, les dates, les sommes de contrôle TLE, la proximité entre TLE et fenêtre, ainsi que les limites de durée et d’échantillonnage.
+- **HTTP 404** : vérifiez le port, le chemin `/satellite-eclipse` et l’URL complète.
+- **HTTP 500** : consultez les journaux du serveur et l’identifiant `requestId` renvoyé au client.
+- **Données Orekit** : le service vérifie au démarrage UTC, les paramètres d’orientation terrestre (EOP) et les éphémérides solaires. Corrigez la configuration ou le jeu de données, puis redémarrez. Voir le [README](../README.md#données-orekit) pour `OREKIT_DATA_PATH` et `OREKIT_DATA_VALIDATION_DATE`. Les mises à jour se préparent hors de l’application ; les anciens fichiers de secours approximatifs ne remplacent pas les données officielles.
