@@ -249,7 +249,7 @@ def difference_csv_text(rows):
     return stream.getvalue()
 
 
-def svg_text(summary):
+def svg_text(summary, subtitle="G14, G16, G28 · five GPS days · IGS00 · log scale in metres"):
     """Show holdout error by retained cadence and interpolation order (log axis)."""
     from html import escape
 
@@ -258,7 +258,7 @@ def svg_text(summary):
         '<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="470" viewBox="0 0 1040 470">',
         '<rect width="1040" height="470" fill="#f8fbfd"/>',
         '<text x="38" y="43" font-family="sans-serif" font-size="23" font-weight="700" fill="#17354b">SP3 interpolation: withheld-position error</text>',
-        '<text x="38" y="72" font-family="sans-serif" font-size="15" fill="#536779">G14, G16, G28 · five GPS days · IGS00 · log scale in metres</text>',
+        f'<text x="38" y="72" font-family="sans-serif" font-size="15" fill="#536779">{escape(subtitle)}</text>',
         '<rect x="37" y="88" width="14" height="14" fill="#167c83"/><text x="59" y="101" font-family="sans-serif" font-size="14">Median</text>',
         '<rect x="137" y="88" width="14" height="14" fill="#e28c31"/><text x="159" y="101" font-family="sans-serif" font-size="14">P95</text>',
     ]

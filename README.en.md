@@ -128,7 +128,9 @@ The [cohort CSV](benchmarks/results/orbit-cohort.csv), [per-satellite and per-da
 
 SP3 interpolation was also tested by withholding known positions: at a 30-minute retained interval, the 8-point method has a **3.47 m median**, **4.22 m P95**, and **43.99 m maximum** reconstruction error, with the maximum near a cohort boundary. This does not measure eclipse timing error. The [per-satellite and per-day results](benchmarks/results/sp3-interpolation-summary.json) and [four-configuration figure](benchmarks/results/sp3-interpolation.svg) show the method's limits.
 
-A [two-page scientific note (French)](docs/sp3-interpolation-study.pdf) and its [LaTeX source](docs/sp3-interpolation-study.tex) explain the equations, protocol, results, and references.
+The protocol was also repeated on five days of **September 2025** IGS final orbits (G14, G16, G28; IGb20 frame). With a 30-minute retained interval and 8 points, the reconstruction error has a **3.405 m median**, **4.996 m P95**, and **61.397 m maximum**, the last near the cohort endpoint. The [recent benchmark report (French)](docs/sp3-interpolation-recent-2025.md), [source manifest](benchmarks/recent-sp3-sources.json), [detailed results](benchmarks/results/recent-sp3-interpolation-summary.json), and [figure](benchmarks/results/recent-sp3-interpolation.svg) are kept separate from the historical cohort. This still does not validate eclipse timing.
+
+A [scientific note on the historical cohort (French)](docs/sp3-interpolation-study.pdf) and its [LaTeX source](docs/sp3-interpolation-study.tex) explain the equations, protocol, and limitations. Its update with the 2025 cohort is still in progress.
 
 ![SP3 reconstruction error by interval and interpolation points](benchmarks/results/sp3-interpolation.svg)
 
@@ -151,6 +153,7 @@ python3 benchmarks/plot_orbit_pilot.py
 ./mvnw -B -ntp -Dtest=Sp3OrbitCohortBenchmarkTest test
 python3 benchmarks/summarize_orbit_cohort.py
 PYTHONDONTWRITEBYTECODE=1 python3 benchmarks/validate_sp3_interpolation.py --check
+PYTHONDONTWRITEBYTECODE=1 python3 benchmarks/validate_recent_sp3_interpolation.py --check
 ```
 
 ## Integration and project status

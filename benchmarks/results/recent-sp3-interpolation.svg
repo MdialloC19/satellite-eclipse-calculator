@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="470" viewBox="0 0 1040 470">
+<rect width="1040" height="470" fill="#f8fbfd"/>
+<text x="38" y="43" font-family="sans-serif" font-size="23" font-weight="700" fill="#17354b">SP3 interpolation: withheld-position error</text>
+<text x="38" y="72" font-family="sans-serif" font-size="15" fill="#536779">G14, G16, G28 · 22–26 Sep 2025 · IGb20 · log scale in metres</text>
+<rect x="37" y="88" width="14" height="14" fill="#167c83"/><text x="59" y="101" font-family="sans-serif" font-size="14">Median</text>
+<rect x="137" y="88" width="14" height="14" fill="#e28c31"/><text x="159" y="101" font-family="sans-serif" font-size="14">P95</text>
+<line x1="240.0" y1="115" x2="240.0" y2="407" stroke="#d5e0e7"/>
+<text x="240.0" y="429" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#536779">1 m</text>
+<line x1="352.0" y1="115" x2="352.0" y2="407" stroke="#d5e0e7"/>
+<text x="352.0" y="429" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#536779">10 m</text>
+<line x1="464.0" y1="115" x2="464.0" y2="407" stroke="#d5e0e7"/>
+<text x="464.0" y="429" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#536779">100 m</text>
+<line x1="576.0" y1="115" x2="576.0" y2="407" stroke="#d5e0e7"/>
+<text x="576.0" y="429" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#536779">1 km</text>
+<line x1="688.0" y1="115" x2="688.0" y2="407" stroke="#d5e0e7"/>
+<text x="688.0" y="429" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#536779">10 km</text>
+<line x1="800.0" y1="115" x2="800.0" y2="407" stroke="#d5e0e7"/>
+<text x="800.0" y="429" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#536779">100 km</text>
+<text x="38" y="147" font-family="sans-serif" font-size="16" fill="#17354b">30 min · 4 points</text>
+<rect x="240" y="132" width="397.7" height="16" rx="3" fill="#167c83"><title>median: 3558.046 m</title></rect>
+<text x="818" y="145" font-family="sans-serif" font-size="14" fill="#17354b">3,558.0 m</text>
+<rect x="240" y="156" width="402.9" height="16" rx="3" fill="#e28c31"><title>P95: 3957.958 m</title></rect>
+<text x="818" y="169" font-family="sans-serif" font-size="14" fill="#17354b">3,958.0 m</text>
+<text x="38" y="216" font-family="sans-serif" font-size="16" fill="#17354b">30 min · 8 points</text>
+<rect x="240" y="201" width="59.6" height="16" rx="3" fill="#167c83"><title>median: 3.405 m</title></rect>
+<text x="818" y="214" font-family="sans-serif" font-size="14" fill="#17354b">3.4 m</text>
+<rect x="240" y="225" width="78.2" height="16" rx="3" fill="#e28c31"><title>P95: 4.996 m</title></rect>
+<text x="818" y="238" font-family="sans-serif" font-size="14" fill="#17354b">5.0 m</text>
+<text x="38" y="285" font-family="sans-serif" font-size="16" fill="#17354b">60 min · 4 points</text>
+<rect x="240" y="270" width="517.6" height="16" rx="3" fill="#167c83"><title>median: 41839.097 m</title></rect>
+<text x="818" y="283" font-family="sans-serif" font-size="14" fill="#17354b">41,839.1 m</text>
+<rect x="240" y="294" width="534.7" height="16" rx="3" fill="#e28c31"><title>P95: 59440.436 m</title></rect>
+<text x="818" y="307" font-family="sans-serif" font-size="14" fill="#17354b">59,440.4 m</text>
+<text x="38" y="354" font-family="sans-serif" font-size="16" fill="#17354b">60 min · 8 points</text>
+<rect x="240" y="339" width="310.1" height="16" rx="3" fill="#167c83"><title>median: 586.772 m</title></rect>
+<text x="818" y="352" font-family="sans-serif" font-size="14" fill="#17354b">586.8 m</text>
+<rect x="240" y="363" width="338.6" height="16" rx="3" fill="#e28c31"><title>P95: 1054.722 m</title></rect>
+<text x="818" y="376" font-family="sans-serif" font-size="14" fill="#17354b">1,054.7 m</text>
+<text x="38" y="460" font-family="sans-serif" font-size="12" fill="#536779">Error against withheld SP3 samples; not eclipse-time accuracy. Final unbracketed points excluded.</text>
+</svg>

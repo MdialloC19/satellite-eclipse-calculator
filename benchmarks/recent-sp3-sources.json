@@ -1,0 +1,58 @@
+{
+  "status": "pinned_recent_igs_final_sp3_holdout_cohort",
+  "product": "IGS final orbit, 15-minute SP3c",
+  "gps_week": 2385,
+  "dates_gps": [
+    "2025-09-22",
+    "2025-09-23",
+    "2025-09-24",
+    "2025-09-25",
+    "2025-09-26"
+  ],
+  "prns": [
+    "G14",
+    "G16",
+    "G28"
+  ],
+  "reference_frame": "IGb20",
+  "time_system": "GPS",
+  "selection_rule": "Same five September calendar days and PRN labels as the 2003 interpolation cohort; verify full coverage before running. PRN labels do not imply the same spacecraft across years.",
+  "scope": "SP3 internal holdout reconstruction only; no TLE comparison or eclipse-time validation",
+  "sources": [
+    {
+      "gps_date": "2025-09-22",
+      "file": "IGS0OPSFIN_20252650000_01D_15M_ORB.SP3.gz",
+      "url": "https://garner.ucsd.edu/pub/products/2385/IGS0OPSFIN_20252650000_01D_15M_ORB.SP3.gz",
+      "compressed_sha256": "56d1aeda9e68aeec139990a8f63cec4a8d02b609a8793f2bb86e6ea7560a68d2",
+      "plaintext_sha256": "3f3690170e8821ba8836c9206c057ea7379f30efe15539506dfade5e50ea8bb0"
+    },
+    {
+      "gps_date": "2025-09-23",
+      "file": "IGS0OPSFIN_20252660000_01D_15M_ORB.SP3.gz",
+      "url": "https://garner.ucsd.edu/pub/products/2385/IGS0OPSFIN_20252660000_01D_15M_ORB.SP3.gz",
+      "compressed_sha256": "4723c8d5aef73f1a26b9b963bd8fdd6e98be184587f64d81742b445bde995380",
+      "plaintext_sha256": "fcd2c971642be8e8fdabb405b3551820431ed4b8573acc393ced26a43186b5c9"
+    },
+    {
+      "gps_date": "2025-09-24",
+      "file": "IGS0OPSFIN_20252670000_01D_15M_ORB.SP3.gz",
+      "url": "https://garner.ucsd.edu/pub/products/2385/IGS0OPSFIN_20252670000_01D_15M_ORB.SP3.gz",
+      "compressed_sha256": "d510fb3a26f6a73a6888ef517a070cc7529b13c8b575f63203626f2376459720",
+      "plaintext_sha256": "afeece61254548be7c8944a7c08590d594241cd70b8df7212be19bfaefbed94d"
+    },
+    {
+      "gps_date": "2025-09-25",
+      "file": "IGS0OPSFIN_20252680000_01D_15M_ORB.SP3.gz",
+      "url": "https://garner.ucsd.edu/pub/products/2385/IGS0OPSFIN_20252680000_01D_15M_ORB.SP3.gz",
+      "compressed_sha256": "8927e8e972ded98ccd5d8bd0263398659d7ba12b0dace530d0f907ce952ed5b4",
+      "plaintext_sha256": "6fb999072080353113e2794ea52f8a4736b4b7cd2e0adc12aa3f191313a96a78"
+    },
+    {
+      "gps_date": "2025-09-26",
+      "file": "IGS0OPSFIN_20252690000_01D_15M_ORB.SP3.gz",
+      "url": "https://garner.ucsd.edu/pub/products/2385/IGS0OPSFIN_20252690000_01D_15M_ORB.SP3.gz",
+      "compressed_sha256": "8bbf7712acd83524fbc50241c3f8fcbdd20e6050574592973af5eaf6b70fa0f8",
+      "plaintext_sha256": "9028932f688c09ad7cca493fa8d97512652349f5debda01aafdc6f404f68b392"
+    }
+  ]
+}
