@@ -1,0 +1,280 @@
+{
+  "question": "How does position-only interpolation behave at 5- and 10-minute phases between native 15-minute IGS SP3 epochs?",
+  "source_manifest": "benchmarks/esa-2025-5min-sources.json",
+  "dates_gps": [
+    "2025-09-22",
+    "2025-09-23",
+    "2025-09-24",
+    "2025-09-25",
+    "2025-09-26"
+  ],
+  "prns": [
+    "G14",
+    "G16",
+    "G28"
+  ],
+  "frames": {
+    "ESA": "IGS20",
+    "IGS": "IGb20"
+  },
+  "method": "Local Cartesian Lagrange on positions only, same retained epochs and window selection for ESA and IGS",
+  "target_phases_s": [
+    300,
+    600
+  ],
+  "total_native_comparisons": 1440,
+  "total_intermediate_comparisons": 17196,
+  "esa_day_boundary_overlaps": [
+    {
+      "prn": "G14",
+      "gps_epoch": "2025-09-23T00:00:00",
+      "daily_solution_difference_m": 0.025806974740379334
+    },
+    {
+      "prn": "G16",
+      "gps_epoch": "2025-09-23T00:00:00",
+      "daily_solution_difference_m": 0.03518522341707846
+    },
+    {
+      "prn": "G28",
+      "gps_epoch": "2025-09-23T00:00:00",
+      "daily_solution_difference_m": 0.030495901667208804
+    },
+    {
+      "prn": "G14",
+      "gps_epoch": "2025-09-24T00:00:00",
+      "daily_solution_difference_m": 0.030610456168988182
+    },
+    {
+      "prn": "G16",
+      "gps_epoch": "2025-09-24T00:00:00",
+      "daily_solution_difference_m": 0.03889730061149739
+    },
+    {
+      "prn": "G28",
+      "gps_epoch": "2025-09-24T00:00:00",
+      "daily_solution_difference_m": 0.02557342306260632
+    },
+    {
+      "prn": "G14",
+      "gps_epoch": "2025-09-25T00:00:00",
+      "daily_solution_difference_m": 0.02184032906613699
+    },
+    {
+      "prn": "G16",
+      "gps_epoch": "2025-09-25T00:00:00",
+      "daily_solution_difference_m": 0.03138470810665431
+    },
+    {
+      "prn": "G28",
+      "gps_epoch": "2025-09-25T00:00:00",
+      "daily_solution_difference_m": 0.020832666199573822
+    },
+    {
+      "prn": "G14",
+      "gps_epoch": "2025-09-26T00:00:00",
+      "daily_solution_difference_m": 0.019339080086061826
+    },
+    {
+      "prn": "G16",
+      "gps_epoch": "2025-09-26T00:00:00",
+      "daily_solution_difference_m": 0.028757608569231013
+    },
+    {
+      "prn": "G28",
+      "gps_epoch": "2025-09-26T00:00:00",
+      "daily_solution_difference_m": 0.02321637238187708
+    }
+  ],
+  "igs_esa_native_difference_m": {
+    "samples": 1440,
+    "median_m": 0.013601471368746273,
+    "mean_m": 0.014645792921203684,
+    "rmse_m": 0.016164819500399344,
+    "p95_m": 0.027999998565064743,
+    "maximum_m": 0.04859011934253634
+  },
+  "results": [
+    {
+      "retained_interval_s": 900,
+      "interpolation_points": 4,
+      "samples": 2874,
+      "esa_holdout_error_m": {
+        "samples": 2874,
+        "median_m": 196.83193519194435,
+        "mean_m": 197.1586508481729,
+        "rmse_m": 197.81058157147876,
+        "p95_m": 218.32954684181675,
+        "maximum_m": 448.69361998139635
+      },
+      "igs_esa_intermediate_difference_m": {
+        "samples": 2874,
+        "median_m": 196.83894481190748,
+        "mean_m": 197.16270274581964,
+        "rmse_m": 197.81433322356625,
+        "p95_m": 218.33855795923694,
+        "maximum_m": 448.6834880999927
+      },
+      "igs_esa_prediction_difference_m": {
+        "samples": 2874,
+        "median_m": 0.013669312598106317,
+        "mean_m": 0.01461933614783675,
+        "rmse_m": 0.016125284827844623,
+        "p95_m": 0.02796429180964844,
+        "maximum_m": 0.04796631773747894
+      }
+    },
+    {
+      "retained_interval_s": 900,
+      "interpolation_points": 8,
+      "samples": 2874,
+      "esa_holdout_error_m": {
+        "samples": 2874,
+        "median_m": 0.011967190100894136,
+        "mean_m": 0.012874020436534487,
+        "rmse_m": 0.017030466748286156,
+        "p95_m": 0.01767392244821983,
+        "maximum_m": 0.3014232916881639
+      },
+      "igs_esa_intermediate_difference_m": {
+        "samples": 2874,
+        "median_m": 0.019447005498870518,
+        "mean_m": 0.02080068709254361,
+        "rmse_m": 0.02470566938233386,
+        "p95_m": 0.037217201823911875,
+        "maximum_m": 0.2926486814137782
+      },
+      "igs_esa_prediction_difference_m": {
+        "samples": 2874,
+        "median_m": 0.013681930354702262,
+        "mean_m": 0.014624060192537282,
+        "rmse_m": 0.016130964111526046,
+        "p95_m": 0.027892313238198792,
+        "maximum_m": 0.048248189050591396
+      }
+    },
+    {
+      "retained_interval_s": 1800,
+      "interpolation_points": 4,
+      "samples": 2868,
+      "esa_holdout_error_m": {
+        "samples": 2868,
+        "median_m": 2724.244380225723,
+        "mean_m": 2512.6224996683213,
+        "rmse_m": 2602.0193166558984,
+        "p95_m": 3383.093041566338,
+        "maximum_m": 7027.983931591138
+      },
+      "igs_esa_intermediate_difference_m": {
+        "samples": 2868,
+        "median_m": 2724.250703783304,
+        "mean_m": 2512.626467380218,
+        "rmse_m": 2602.022834074749,
+        "p95_m": 3383.0871688556535,
+        "maximum_m": 7027.976285930741
+      },
+      "igs_esa_prediction_difference_m": {
+        "samples": 2868,
+        "median_m": 0.013568575748418101,
+        "mean_m": 0.014608039863351043,
+        "rmse_m": 0.01611309130920748,
+        "p95_m": 0.02821686993120771,
+        "maximum_m": 0.0480253696303357
+      }
+    },
+    {
+      "retained_interval_s": 1800,
+      "interpolation_points": 8,
+      "samples": 2868,
+      "esa_holdout_error_m": {
+        "samples": 2868,
+        "median_m": 2.3522229948479767,
+        "mean_m": 2.6928422959862925,
+        "rmse_m": 4.3625085794745635,
+        "p95_m": 4.12894419598331,
+        "maximum_m": 74.17776714296315
+      },
+      "igs_esa_intermediate_difference_m": {
+        "samples": 2868,
+        "median_m": 2.3569321296594907,
+        "mean_m": 2.695442879994983,
+        "rmse_m": 4.363949004868512,
+        "p95_m": 4.1400971170443395,
+        "maximum_m": 74.17283548254284
+      },
+      "igs_esa_prediction_difference_m": {
+        "samples": 2868,
+        "median_m": 0.013590358214412727,
+        "mean_m": 0.01462276636850543,
+        "rmse_m": 0.0161270038464935,
+        "p95_m": 0.028169985227016164,
+        "maximum_m": 0.04779884369371298
+      }
+    },
+    {
+      "retained_interval_s": 3600,
+      "interpolation_points": 4,
+      "samples": 2856,
+      "esa_holdout_error_m": {
+        "samples": 2856,
+        "median_m": 42220.44779814286,
+        "mean_m": 36929.52788231887,
+        "rmse_m": 40255.66497037979,
+        "p95_m": 57357.774017322634,
+        "maximum_m": 102709.41443052326
+      },
+      "igs_esa_intermediate_difference_m": {
+        "samples": 2856,
+        "median_m": 42220.45813027724,
+        "mean_m": 36929.53174942619,
+        "rmse_m": 40255.66822671673,
+        "p95_m": 57357.766719968065,
+        "maximum_m": 102709.41667583141
+      },
+      "igs_esa_prediction_difference_m": {
+        "samples": 2856,
+        "median_m": 0.01354922079865559,
+        "mean_m": 0.01453765777588058,
+        "rmse_m": 0.016043048079756105,
+        "p95_m": 0.028204734353656516,
+        "maximum_m": 0.047778236344545956
+      }
+    },
+    {
+      "retained_interval_s": 3600,
+      "interpolation_points": 8,
+      "samples": 2856,
+      "esa_holdout_error_m": {
+        "samples": 2856,
+        "median_m": 541.5516897721093,
+        "mean_m": 635.606487069651,
+        "rmse_m": 1144.190245153091,
+        "p95_m": 953.3183778056867,
+        "maximum_m": 12444.241303645595
+      },
+      "igs_esa_intermediate_difference_m": {
+        "samples": 2856,
+        "median_m": 541.5555909306775,
+        "mean_m": 635.6091734855115,
+        "rmse_m": 1144.1922038923706,
+        "p95_m": 953.3352565520736,
+        "maximum_m": 12444.243005480701
+      },
+      "igs_esa_prediction_difference_m": {
+        "samples": 2856,
+        "median_m": 0.013616424806305216,
+        "mean_m": 0.014603783240316429,
+        "rmse_m": 0.016115601699581265,
+        "p95_m": 0.028306534087776676,
+        "maximum_m": 0.04853874273387832
+      }
+    }
+  ],
+  "limitations": [
+    "ESA holdout measures interpolation on the ESA solution at 5-minute epochs, not the unknown true IGS trajectory between 15-minute nodes.",
+    "The IGS-to-ESA difference combines interpolation, analysis-centre solution differences, and frame-realization effects; it is not pure interpolation error.",
+    "ESA analysis-centre output contributes to IGS combinations and is not statistically independent of the IGS final product.",
+    "ESA header says IGS20, IGS header says IGb20. No frame transform is applied; official IGS documentation states zero datum transformation parameters, but product residuals remain.",
+    "No positions beyond the last retained epoch are extrapolated; no eclipse timing is assessed."
+  ]
+}
