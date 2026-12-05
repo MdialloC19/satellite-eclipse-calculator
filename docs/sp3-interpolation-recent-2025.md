@@ -21,6 +21,8 @@ On conserve un point sur deux ou sur quatre (espacements de 30 et 60 minutes), p
 
 Les [3 576 erreurs élémentaires](../benchmarks/results/recent-sp3-interpolation.csv), les [différences entre méthodes](../benchmarks/results/recent-sp3-interpolation-method-difference.csv), le [résumé par PRN et par jour](../benchmarks/results/recent-sp3-interpolation-summary.json) et la [figure des quatre configurations](../benchmarks/results/recent-sp3-interpolation.svg) permettent d'examiner les cas extrêmes.
 
+La [vérification croisée avec Orekit](sp3-orekit-interpolation-comparison.md) recalcule aussi les positions masquées de cette cohorte, sans les fournir au propagateur SP3. Elle contrôle l'implémentation numérique mais ne change pas la portée physique des résultats ci-dessus.
+
 ![Erreur de reconstruction SP3 de la cohorte 2025](../benchmarks/results/recent-sp3-interpolation.svg)
 
 ## Reproduction
