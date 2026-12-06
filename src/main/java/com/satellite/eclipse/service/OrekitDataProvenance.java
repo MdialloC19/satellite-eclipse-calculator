@@ -14,9 +14,10 @@ import java.util.List;
 import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-/** Identifies the four manifest-tracked files; this is not a coverage or accuracy statement. */
+/** Snapshot of the four manifest-tracked files at startup, not the current runtime dataset. */
 public record OrekitDataProvenance(
         String status,
         @JsonInclude(JsonInclude.Include.NON_EMPTY) List<VerifiedFile> files) {
@@ -27,6 +28,11 @@ public record OrekitDataProvenance(
             "tai-utc.dat", "utcTai",
             "itrf-versions.conf", "itrf",
             "DE-430-ephemerides/lnxp1990.430", "solarEphemeris");
+
+    @JsonProperty("scope")
+    public String scope() {
+        return "startup-manifest-files";
+    }
 
     public record VerifiedFile(String name, long bytes, String sha256) {}
 

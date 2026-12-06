@@ -61,6 +61,7 @@ class EclipseApiValidationTest {
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.metadata.orekitData.status").value("bundled-match"))
+                .andExpect(jsonPath("$.metadata.orekitData.scope").value("startup-manifest-files"))
                 .andExpect(jsonPath("$.metadata.orekitData.files.length()").value(4))
                 .andReturn().getResponse().getContentAsString();
 

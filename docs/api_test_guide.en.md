@@ -313,11 +313,15 @@ result has `"periods": []` in the object. Error responses are unchanged.
   by size and SHA-256 at startup. `files` then lists each stable `name`
   (`earthOrientation`, `utcTai`, `itrf`, `solarEphemeris`), `bytes`, and `sha256`.
 - A usable override via `OREKIT_DATA_PATH` that cannot be matched returns
-  only `{"status": "unverified"}`: no bundled digests or local paths are sent.
+  `{"status": "unverified", "scope": "startup-manifest-files"}`, with no
+  bundled digests or local paths.
 
-This check identifies the four manifest-tracked files. It is not a claim
-about the coverage or accuracy of a prediction. Restart the application
-after changing the configured dataset.
+Both statuses carry `scope: "startup-manifest-files"`. This is a snapshot
+of the four tracked files at startup, not a check of the entire directory
+or of the data used for a particular request. Additional files and changes
+after startup are not reflected. Restart the application after changing
+the configured dataset. The snapshot does not establish prediction coverage
+or accuracy.
 
 ## Where to Find Updated TLE Data
 

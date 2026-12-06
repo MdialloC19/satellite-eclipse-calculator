@@ -206,12 +206,16 @@ d’erreur ne changent pas.
   stable (`earthOrientation`, `utcTai`, `itrf`, `solarEphemeris`) de chaque
   fichier, sa taille `bytes` et son empreinte `sha256`.
 - Un jeu utilisable désigné par `OREKIT_DATA_PATH` qui ne correspond pas au
-  manifeste ne renvoie que `{"status": "unverified"}`, sans empreinte du
-  jeu fourni ni chemin local.
+  manifeste renvoie `{"status": "unverified", "scope": "startup-manifest-files"}`,
+  sans empreinte du jeu fourni ni chemin local.
 
-Ce contrôle identifie les quatre fichiers suivis dans le manifeste. Il ne
-garantit ni la couverture ni la précision d’une prédiction. Redémarrez
-l’application après toute modification du jeu configuré.
+Les deux statuts incluent `scope: "startup-manifest-files"`. Il s’agit d’un
+instantané des quatre fichiers suivis au démarrage, et non d’un contrôle
+de tout le répertoire ou des données utilisées pour une requête donnée.
+Les fichiers supplémentaires et les modifications après le démarrage ne
+sont pas pris en compte. Redémarrez l’application après toute modification
+du jeu configuré. Cet instantané ne garantit ni la couverture ni la
+précision d’une prédiction.
 
 ## Vérifier les erreurs HTTP 400
 
