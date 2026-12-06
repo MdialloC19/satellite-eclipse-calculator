@@ -301,6 +301,24 @@ Each object contains `entryTime`, `exitTime`, `durationMinutes`, and `eclipseTyp
 
 If an eclipse is already in progress at `startDate` or is still in progress at `endDate`, the corresponding returned endpoint is clipped to the requested calculation window. A clipped endpoint is a window boundary, not necessarily the physical eclipse entry or exit. Eclipse-timing accuracy remains under validation; this example does not establish independently measured eclipse-timing accuracy.
 
+### Optional Orekit data provenance
+
+Add `?includeMetadata=true` to the same POST URL to receive an object with
+`periods` and `metadata.orekitData`. With the parameter absent or `false`,
+the response remains the bare array, including `[]`. An empty opted-in
+result has `"periods": []` in the object. Error responses are unchanged.
+
+- `orekitData.status` is `bundled-match` when all four tracked files in the
+  configured dataset match the [bundled manifest](../orekit-data-manifest.json)
+  by size and SHA-256 at startup. `files` then lists each stable `name`
+  (`earthOrientation`, `utcTai`, `itrf`, `solarEphemeris`), `bytes`, and `sha256`.
+- A usable override via `OREKIT_DATA_PATH` that cannot be matched returns
+  only `{"status": "unverified"}`: no bundled digests or local paths are sent.
+
+This check identifies the four manifest-tracked files. It is not a claim
+about the coverage or accuracy of a prediction. Restart the application
+after changing the configured dataset.
+
 ## Where to Find Updated TLE Data
 
 You can obtain up-to-date TLE data for testing from the following sources:

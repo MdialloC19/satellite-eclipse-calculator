@@ -32,6 +32,7 @@ public class OrekitDataLoader {
     private final Path dataPath;
     private final Instant validationInstant;
     private EopCoverage eopCoverage;
+    private OrekitDataProvenance provenance;
     private volatile LazyLoadedDataContext dataContext;
 
     public OrekitDataLoader(@Value("${orekit.data.path}") String configuredPath,
@@ -106,6 +107,7 @@ public class OrekitDataLoader {
             checkSun(candidate, validationDate);
 
             eopCoverage = coverage;
+            provenance = OrekitDataProvenance.inspect(dataPath);
             dataContext = candidate;
             logger.info("Données Orekit validées depuis {} à {} ; couverture EOP exploitable de {} à {}",
                     dataPath, validationInstant, coverage.start(), coverage.end());
@@ -125,6 +127,11 @@ public class OrekitDataLoader {
     public EopCoverage getEopCoverage() {
         getDataContext();
         return eopCoverage;
+    }
+
+    public OrekitDataProvenance getProvenance() {
+        getDataContext();
+        return provenance;
     }
 
     /** Refuse EOP extrapolation and check that solar data exists at both endpoints. */
