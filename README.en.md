@@ -132,7 +132,7 @@ The protocol was also repeated on five days of **September 2025** IGS final orbi
 
 An [interpolation check against Orekit 11.3.3 (French)](docs/sp3-orekit-interpolation-comparison.md) covers **7,152 withheld positions** from the 2003 and 2025 cohorts. Given the same retained points and interpolation window, the maximum Python–Orekit difference is **0.872 µm**; the published Python vectors are rounded to one micrometre per component. Orekit's SP3 propagator receives retained points only. This agreement checks the polynomial implementation, not absolute orbit or eclipse timing accuracy. The [individual differences](benchmarks/results/sp3-orekit-interpolation-comparison.csv) and [summary](benchmarks/results/sp3-orekit-interpolation-summary.json) are available.
 
-A [scientific note on the historical cohort (French)](docs/sp3-interpolation-study.pdf) and its [LaTeX source](docs/sp3-interpolation-study.tex) explain the equations, protocol, and limitations. Its update with the 2025 cohort is still in progress.
+A [scientific note on the historical cohort (French)](docs/sp3-interpolation-study.pdf) and its [LaTeX source](docs/sp3-interpolation-study.tex) explain the equations, protocol, and limitations; the 2025 extension is still being prepared. An [off-grid validation report (French)](docs/sp3-interepoch-validation-2025.md) uses five-minute ESA orbits: with retained samples 15 minutes apart and eight interpolation points, the ESA reconstruction error is **0.012 m median** and **0.018 m P95** over 2,874 targets. This does not validate eclipse timing, which remains to be measured.
 
 ![SP3 reconstruction error by interval and interpolation points](benchmarks/results/sp3-interpolation.svg)
 

@@ -132,7 +132,7 @@ Le protocole a aussi été rejoué sur cinq jours d'orbites finales IGS de **sep
 
 Une [vérification de l'interpolation avec Orekit 11.3.3](docs/sp3-orekit-interpolation-comparison.md) couvre les **7 152 positions retirées** des cohortes 2003 et 2025. Avec les mêmes points conservés et la même fenêtre, l'écart maximal Python–Orekit est de **0,872 µm** ; les vecteurs Python publiés sont toutefois arrondis au micromètre par composante. Le propagateur SP3 d'Orekit reçoit uniquement les points conservés. Cet accord vérifie la mise en œuvre du modèle polynomial, pas la précision absolue de l'orbite ni les horaires d'éclipse. Les [écarts individuels](benchmarks/results/sp3-orekit-interpolation-comparison.csv) et le [résumé](benchmarks/results/sp3-orekit-interpolation-summary.json) sont disponibles.
 
-La [note scientifique sur la cohorte historique](docs/sp3-interpolation-study.pdf) et son [source LaTeX](docs/sp3-interpolation-study.tex) exposent les équations, le protocole et ses limites. Sa mise à jour avec la cohorte 2025 reste en préparation.
+La [note scientifique sur la cohorte historique](docs/sp3-interpolation-study.pdf) et son [source LaTeX](docs/sp3-interpolation-study.tex) exposent les équations, le protocole et ses limites ; sa mise à jour avec la cohorte 2025 reste en préparation. Un [contrôle aux instants entre époques SP3 natives](docs/sp3-interepoch-validation-2025.md) utilise les orbites ESA à 5 minutes : avec un pas conservé de 15 minutes et huit points, l'erreur de reconstruction ESA est de **0,012 m en médiane** et **0,018 m au P95** sur 2 874 cibles. Il ne valide pas les horaires d'éclipse, qui restent à mesurer.
 
 ![Erreur de reconstruction SP3 selon le pas et le nombre de points](benchmarks/results/sp3-interpolation.svg)
 
