@@ -6,11 +6,14 @@ import static com.satellite.eclipse.EclipseTestFixtures.START;
 import static com.satellite.eclipse.EclipseTestFixtures.withField;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.nio.file.Path;
+import java.util.Map;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
@@ -44,6 +47,39 @@ class EclipseApiValidationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].eclipseType").value("umbra"))
                 .andExpect(jsonPath("$[0].durationMinutes").isNumber());
+    }
+
+    @Test
+    void optInWrapsIdenticalPeriodsWithExactManifestProvenance() throws Exception {
+        String body = EclipseTestFixtures.json(mapper).toString();
+        var base = mvc.perform(post("/api/eclipse/calculate")
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].eclipseType").value("umbra"))
+                .andReturn().getResponse().getContentAsString();
+        var optedIn = mvc.perform(post("/api/eclipse/calculate").param("includeMetadata", "true")
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.metadata.orekitData.status").value("bundled-match"))
+                .andExpect(jsonPath("$.metadata.orekitData.scope").value("startup-manifest-files"))
+                .andExpect(jsonPath("$.metadata.orekitData.files.length()").value(4))
+                .andReturn().getResponse().getContentAsString();
+
+        var result = mapper.readTree(optedIn);
+        assertEquals(mapper.readTree(base), result.path("periods"));
+        var metadataFiles = result.at("/metadata/orekitData/files");
+        var manifest = mapper.readTree(Path.of("orekit-data-manifest.json").toFile());
+        var fileNames = Map.of(
+                "finals2000A.all", "earthOrientation", "tai-utc.dat", "utcTai",
+                "itrf-versions.conf", "itrf", "lnxp1990.430", "solarEphemeris");
+        for (int i = 0; i < metadataFiles.size(); i++) {
+            var file = metadataFiles.get(i);
+            var expected = manifest.path("files").get(i);
+            String name = Path.of(expected.path("path").asText()).getFileName().toString();
+            assertEquals(fileNames.get(name), file.path("name").asText());
+            assertEquals(expected.path("bytes").asLong(), file.path("bytes").asLong());
+            assertEquals(expected.path("sha256").asText(), file.path("sha256").asText());
+        }
     }
 
     @Test

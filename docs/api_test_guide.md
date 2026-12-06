@@ -192,6 +192,31 @@ Chaque objet contient `entryTime`, `exitTime`, `durationMinutes` et `eclipseType
 
 Le dernier intervalle se termine exactement à `endDate` : il est **coupé par la fenêtre demandée**. Cette borne ne correspond pas nécessairement à la sortie physique de l’ombre. La même remarque vaut pour un intervalle déjà en cours à `startDate`. La précision des instants d’entrée et de sortie reste à valider indépendamment.
 
+### Provenance facultative des données Orekit
+
+Ajoutez `?includeMetadata=true` à la même URL POST pour obtenir un objet
+avec `periods` et `metadata.orekitData`. Sans le paramètre, ou avec
+`false`, la réponse reste un tableau, y compris `[]`. Si l’option est
+activée, un résultat vide donne `"periods": []` dans l’objet. Les réponses
+d’erreur ne changent pas.
+
+- `orekitData.status` vaut `bundled-match` lorsque les quatre fichiers suivis
+  du jeu configuré correspondent au [manifeste fourni](../orekit-data-manifest.json)
+  par leur taille et leur SHA-256 au démarrage. `files` indique le `name`
+  stable (`earthOrientation`, `utcTai`, `itrf`, `solarEphemeris`) de chaque
+  fichier, sa taille `bytes` et son empreinte `sha256`.
+- Un jeu utilisable désigné par `OREKIT_DATA_PATH` qui ne correspond pas au
+  manifeste renvoie `{"status": "unverified", "scope": "startup-manifest-files"}`,
+  sans empreinte du jeu fourni ni chemin local.
+
+Les deux statuts incluent `scope: "startup-manifest-files"`. Il s’agit d’un
+instantané des quatre fichiers suivis au démarrage, et non d’un contrôle
+de tout le répertoire ou des données utilisées pour une requête donnée.
+Les fichiers supplémentaires et les modifications après le démarrage ne
+sont pas pris en compte. Redémarrez l’application après toute modification
+du jeu configuré. Cet instantané ne garantit ni la couverture ni la
+précision d’une prédiction.
+
 ## Vérifier les erreurs HTTP 400
 
 Ces exemples sont des **tests négatifs volontaires**. La réponse `400` signifie que l’API rejette une requête invalide comme prévu.

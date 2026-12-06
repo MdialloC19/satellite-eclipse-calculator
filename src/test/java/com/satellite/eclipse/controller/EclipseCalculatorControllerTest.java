@@ -3,6 +3,7 @@ package com.satellite.eclipse.controller;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -13,20 +14,25 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.MediaType;
+import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.satellite.eclipse.model.EclipseRequest;
 import com.satellite.eclipse.service.EclipseCalculatorService;
+import com.satellite.eclipse.service.OrekitDataLoader;
 import com.satellite.eclipse.exception.InvalidEclipseRequestException;
 
 class EclipseCalculatorControllerTest {
@@ -43,7 +49,7 @@ class EclipseCalculatorControllerTest {
     @BeforeEach
     void setUp() {
         service = mock(EclipseCalculatorService.class);
-        mvc = MockMvcBuilders.standaloneSetup(new EclipseCalculatorController(service))
+        mvc = MockMvcBuilders.standaloneSetup(new EclipseCalculatorController(service, mock(OrekitDataLoader.class)))
                 .setControllerAdvice(new EclipseApiExceptionHandler()).build();
     }
 
@@ -53,6 +59,77 @@ class EclipseCalculatorControllerTest {
         mvc.perform(post("/api/eclipse/calculate").contentType(MediaType.APPLICATION_JSON).content(REQUEST))
                 .andExpect(status().isOk()).andExpect(content().json("[]"));
         verify(service).calculateEclipsePeriods(any(EclipseRequest.class));
+    }
+
+    @Test
+    void explicitFalseAlsoReturnsTheBareArray() throws Exception {
+        when(service.calculateEclipsePeriods(any())).thenReturn(List.of());
+        mvc.perform(post("/api/eclipse/calculate").param("includeMetadata", "false")
+                        .contentType(MediaType.APPLICATION_JSON).content(REQUEST))
+                .andExpect(status().isOk()).andExpect(content().json("[]"));
+    }
+
+    @Test
+    void sameSizeCustomOverrideDoesNotInheritBundledHashes(@TempDir Path customData) throws Exception {
+        copyTrackedFiles(customData);
+        changeItrfComment(customData);
+
+        var loader = new OrekitDataLoader(customData.toString(), "2000-01-01T12:00:00Z");
+        loader.initialize();
+        var customMvc = MockMvcBuilders.standaloneSetup(new EclipseCalculatorController(service, loader))
+                .setControllerAdvice(new EclipseApiExceptionHandler()).build();
+        when(service.calculateEclipsePeriods(any())).thenReturn(List.of());
+
+        customMvc.perform(post("/api/eclipse/calculate").param("includeMetadata", "true")
+                        .contentType(MediaType.APPLICATION_JSON).content(REQUEST))
+                .andExpect(status().isOk())
+                .andExpect(content().json("""
+                        {"periods":[],"metadata":{"orekitData":{
+                          "status":"unverified","scope":"startup-manifest-files"}}}
+                        """, JsonCompareMode.STRICT));
+    }
+
+    @Test
+    void metadataDescribesStartupFilesAfterAChangeUntilRestart(@TempDir Path customData) throws Exception {
+        copyTrackedFiles(customData);
+        // Unlisted files are outside the scope of this metadata.
+        Files.writeString(customData.resolve("local-note.txt"), "local operator note");
+        var loader = new OrekitDataLoader(customData.toString(), "2000-01-01T12:00:00Z");
+        loader.initialize();
+        changeItrfComment(customData);
+
+        var customMvc = MockMvcBuilders.standaloneSetup(new EclipseCalculatorController(service, loader))
+                .setControllerAdvice(new EclipseApiExceptionHandler()).build();
+        when(service.calculateEclipsePeriods(any())).thenReturn(List.of());
+        customMvc.perform(post("/api/eclipse/calculate").param("includeMetadata", "true")
+                        .contentType(MediaType.APPLICATION_JSON).content(REQUEST))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.metadata.orekitData.status").value("bundled-match"))
+                .andExpect(jsonPath("$.metadata.orekitData.scope").value("startup-manifest-files"))
+                .andExpect(jsonPath("$.metadata.orekitData.files.length()").value(4));
+
+        var restarted = new OrekitDataLoader(customData.toString(), "2000-01-01T12:00:00Z");
+        restarted.initialize();
+        assertEquals("unverified", restarted.getProvenance().status());
+    }
+
+    private static void copyTrackedFiles(Path customData) throws Exception {
+        Path bundled = Path.of("orekit-data-master");
+        for (String name : List.of("tai-utc.dat", "itrf-versions.conf",
+                "Earth-Orientation-Parameters/IAU-2000/finals2000A.all",
+                "DE-430-ephemerides/lnxp1990.430")) {
+            Path destination = customData.resolve(name);
+            Files.createDirectories(destination.getParent());
+            Files.copy(bundled.resolve(name), destination);
+        }
+    }
+
+    private static void changeItrfComment(Path customData) throws Exception {
+        // Change one byte in an ITRF comment without changing the file's size or loadability.
+        Path configuration = customData.resolve("itrf-versions.conf");
+        byte[] bytes = Files.readAllBytes(configuration);
+        bytes[2] = (byte) 'c';
+        Files.write(configuration, bytes);
     }
 
     @Test
