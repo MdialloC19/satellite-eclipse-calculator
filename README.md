@@ -148,7 +148,7 @@ python3 benchmarks/summarize_orbit_cohort.py
 
 ## Intégration et état du projet
 
-Un simulateur de batterie peut appeler l’API pour un satellite et une période, puis utiliser les intervalles d’ombre totale pour déterminer l’apport solaire. Il doit traiter les bornes tronquées comme des limites de fenêtre et gérer les réponses HTTP `400` avant d’utiliser un résultat. L’application emploie actuellement une base H2 en mémoire et active sa console ; sa configuration de déploiement doit être revue avant un usage en production.
+Un simulateur de batterie peut appeler l’API pour un satellite et une période, puis utiliser les intervalles d’ombre totale pour déterminer l’apport solaire. Il doit traiter les bornes tronquées comme des limites de fenêtre et gérer les réponses HTTP `400` avant d’utiliser un résultat. L’application emploie actuellement une base H2 en mémoire, avec sa console désactivée par défaut ; sa configuration de déploiement doit être revue avant un usage en production.
 
 Si le démarrage échoue, vérifier dans les journaux les composants UTC, EOP, ITRF ou JPL concernés, ainsi que `OREKIT_DATA_PATH` et `OREKIT_DATA_VALIDATION_DATE`. Voir aussi le [guide des erreurs](docs/erreurs_connues.md).
 
