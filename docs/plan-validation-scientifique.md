@@ -14,7 +14,7 @@ Les sorties à comparer sont `entryTime`, `exitTime` et `durationMinutes`. Une f
 |---|---|---|
 | TLE historique | [Archive CelesTrak GPS BIIR-06](https://celestrak.org/norad/archives/legacy/gps2r-06.zip) | Archive de 68 267 octets récupérée ; SHA-256 `fdb39062c1772be63cd8890c11c6c5db5f9197b56e6b2a2c68dd5770662bc51`. Un TLE valide de l'objet NORAD 26605, époque `2003-09-22T12:36:19.352736Z`, est figé dans `benchmarks/fixtures/`. Les 2 102 paires de l'archive satisfont les sommes de contrôle TLE. |
 | Orbite précise | [Produits finaux IGS](https://igs.org/products/) et [accès aux archives](https://connect.igs.org/products-access/) | Cinq fichiers SP3a/IGS00 du 22 au 26 septembre 2003 ont été récupérés sur le [miroir Scripps](https://garner.ucsd.edu/pub/products/1237/). Chaque fichier a une cadence de 900 s et 96 positions pour chacun des PRN 14, 16 et 28. Les URL et empreintes des dix fichiers compressés et décompressés figurent dans le [manifeste de cohorte](../benchmarks/orbit-cohort-sources.json). Les écarts orbitaux sont mesurés ci-dessous ; les horaires d'éclipse ne le sont pas. |
-| Recherche indépendante d'éclipses | [NASA/JPL SPICE, Geometry Finder](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/gf.html) | `GFOCLT`, observateur = satellite, corps occultant = Terre, corps occulté = Soleil, mode `FULL` pour l'ombre totale. Les noyaux de trajectoire, de corps, de temps et de repères restent à figer. |
+| Recherche indépendante d'éclipses | [NASA/JPL SPICE, Geometry Finder](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/gf.html) | `GFOCLT`, observateur = satellite, corps occultant = Terre, corps occulté = Soleil, mode `FULL` pour l'ombre totale. Les noyaux du pilote G16 sont figés dans le [manifeste](../benchmarks/spice-kernels-2003.json) ; l'extension à la cohorte reste à faire. |
 | Conversion TLE vers SPICE | [NASA/JPL MKSPK](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/ug/mkspk.html) | Le type SPK 10 accepte des TLE ; conversion à tester sur la même époque et le même identifiant. |
 
 Le [manifeste](../benchmarks/reference-manifest.json) contient la provenance et laisse la précision **des horaires d'éclipse** à `null`. Les données Orekit présentes dans le dépôt sont des **entrées du modèle** et ne sont pas une référence indépendante de résultat. Les catalogues d'éclipses solaires vus depuis le sol ne répondent pas à la question de l'ombre terrestre vue depuis un satellite.
@@ -23,7 +23,7 @@ Le [manifeste](../benchmarks/reference-manifest.json) contient la provenance et 
 
 ### Phase 0 — Intégrité et synchronisation
 
-**État : partiellement validé.** Les TLE, SP3, identités PRN/NORAD, repères IGS00/ITRF2000 et époques GPS/UTC sont contrôlés et documentés. Les noyaux et conversions SPICE restent à figer.
+**État : partiellement validé.** Les TLE, SP3, identités PRN/NORAD, repères IGS00/ITRF2000 et époques GPS/UTC sont contrôlés et documentés. Les noyaux et conversions SPICE sont figés pour le pilote G16 ; leur emploi sur la cohorte reste à vérifier.
 
 Figer versions d'Orekit, SPICE, scripts et noyaux ; conserver URL, taille, SHA-256, date d'acquisition, époque du TLE et identifiants NORAD/PRN. Vérifier les sommes de contrôle, le même satellite, la couverture EOP et solaire, les unités, les repères TEME/terrestre/inertiel, et UTC contre GPS/ET. Comparer les temps sous forme d'instants, avec secondes intercalaires explicites. Un décalage d'une heure ou d'une seconde entière invalide l'essai. Ne calculer aucune statistique si les correspondances ou les conversions ne sont pas prouvées.
 
@@ -103,19 +103,21 @@ Reproduction depuis la racine du dépôt :
 python3 benchmarks/summarize_orbit_cohort.py
 ```
 
-Pour régénérer les TLE choisis, télécharger les trois archives à l'URL et à l'empreinte du [manifeste](../benchmarks/orbit-cohort-sources.json) dans un même dossier, puis lancer `python3 benchmarks/select_orbit_cohort.py --archive-dir <dossier>`. Cette étape valide les sommes de contrôle TLE avant la sélection. **Aucune erreur d'entrée ou de sortie d'éclipse n'est déduite de ces écarts orbitaux.** Les recherches SPICE des phases suivantes restent à faire.
+Pour régénérer les TLE choisis, télécharger les trois archives à l'URL et à l'empreinte du [manifeste](../benchmarks/orbit-cohort-sources.json) dans un même dossier, puis lancer `python3 benchmarks/select_orbit_cohort.py --archive-dir <dossier>`. Cette étape valide les sommes de contrôle TLE avant la sélection. **Aucune erreur d'entrée ou de sortie d'éclipse n'est déduite de ces écarts orbitaux.** Un pilote SPICE G16 est maintenant disponible ; les recherches sur toute la cohorte restent à faire.
 
 ### Phase 2 — Vérification géométrique à trajectoire identique
 
-**État : à faire.** La référence SPICE et les instants d'entrée/sortie indépendants ne sont pas encore calculés.
+**État : intercomparaison pilote réalisée.** La [comparaison G16 sur 48 h](spice-shadow-pilot.md) exécute CSPICE sur une trajectoire et un Soleil issus d'Orekit ; elle vérifie huit contacts physiques, la convergence numérique et les fenêtres tronquées. Une orbite ou une observation indépendante n'a pas encore servi à valider les horaires. La généralisation à la cohorte et la comparaison orbitale IGS restent à faire.
 
-Le schéma ci-dessous montre l’entrée et la sortie de l’ombre totale. Il explique la géométrie à tester ; il ne représente aucune mesure d’horaire déjà obtenue.
+Le schéma ci-dessous montre l’entrée et la sortie de l’ombre totale. Il explique la géométrie testée ; il ne représente pas les mesures d'horaire du pilote.
 
 ![Schéma Terre–Soleil–satellite montrant ombre totale, pénombre et frontières d’éclipse](../benchmarks/figures/eclipses-schema.svg)
 
 Exporter la trajectoire Orekit en états datés puis construire une éphéméride SPICE à partir de ces **mêmes états**. Comparer `GFOCLT FULL` aux instants d'entrée/sortie du service, avec même ellipsoïde terrestre, même rayon solaire, mêmes positions du Soleil, mêmes conventions de correction de lumière et même fenêtre. Répéter l'interpolation de trajectoire à 60, 30 et 15 secondes et les paramètres de recherche d'événements jusqu'à convergence. Faire une seconde comparaison avec les éphémérides solaires SPICE pour mesurer l'effet de ce choix de source.
 
 **Objectifs numériques préenregistrés, et non résultats obtenus :** variation des frontières < **0,25 s** entre les deux réglages les plus fins ; puis, avec sources et conventions harmonisées, erreur absolue au 95e percentile ≤ **2 s**, maximum ≤ **5 s**, et **0 événement omis**. Un dépassement ouvre une analyse de géométrie, de temps, de repères ou de résolution ; il n'est pas masqué par un changement a posteriori des seuils.
+
+**Résultat pilote mesuré :** sur G16, 5 périodes et 8 contacts physiques concordent entre le service et SPICE ; le maximum de `service − SPICE` en valeur absolue est **0,000453085 s**. Les deux réglages les plus fins ne déplacent pas les contacts au nanoseconde reportée. Le test sans éclipse, celui avec trois éclipses et les deux fenêtres tronquées passent. Le changement de Soleil Orekit vers DE440s déplace au maximum un contact de **0,000002682 s**. Ces valeurs ne sont pas des statistiques de cohorte ni une précision orbitale ; voir les [résultats détaillés](../benchmarks/results/spice-shadow-pilot-G16-2003-09-22-to-24.json).
 
 ### Phase 3 — Comparaison indépendante à l'orbite IGS
 
@@ -133,7 +135,7 @@ Apparier les événements dans l'ordre chronologique et dans une fenêtre maxima
 
 Produire les figures avec données tabulaires exportées en CSV : **(1)** chronologie des intervalles service/référence ; **(2)** nuage `t_service` contre `t_référence` avec diagonale ; **(3)** erreur d'entrée et de sortie par événement ; **(4)** courbe de distribution cumulée de `|Δt|` ; **(5)** écart orbital et écart d'éclipse selon l'âge du TLE ; **(6)** erreur d'interpolation SP3 selon le pas. Chaque figure indique unités, source, effectif, fenêtre, version de code et conventions. Conserver les cas extrêmes individuels pour diagnostic.
 
-**Décision à prendre après mesures :** la phase 2 a les seuils de cohérence ci-dessus ; pour la phase 3, publier les écarts d'horaires observés et leur incertitude avant de proposer une tolérance d'usage. Un seuil universel de précision orbitale pour un TLE serait injustifié sans mission, âge des éléments et besoin opérationnel définis. Les RMSE et P95 orbitaux figurent ci-dessus ; aucune valeur de biais, de RMSE ou de P95 **des horaires d'éclipse** n'est encore disponible.
+**Décision à prendre après mesures :** la phase 2 a les seuils de cohérence ci-dessus ; pour la phase 3, publier les écarts d'horaires observés et leur incertitude avant de proposer une tolérance d'usage. Un seuil universel de précision orbitale pour un TLE serait injustifié sans mission, âge des éléments et besoin opérationnel définis. Les RMSE et P95 orbitaux figurent ci-dessus ; le pilote G16 donne des écarts de contact, mais aucun biais, RMSE ou P95 **des horaires d'éclipse de la cohorte** n'est encore disponible.
 
 ## Planning de travail proposé
 
@@ -141,8 +143,8 @@ Produire les figures avec données tabulaires exportées en CSV : **(1)** chrono
 |---|---|---:|---|---|
 | 2–3 décembre | Figement du protocole, fixture TLE, accès IGS et correspondance PRN | 2 h | Manifeste, checksums, SP3 vérifié ou blocage documenté | **Validé** : [sources figées](../benchmarks/orbit-cohort-sources.json) et [protocole](#protocole-préenregistré). |
 | 4–5 décembre | Comparateur d'orbites et conversions de repères/temps | 3 h | CSV d'écarts position/vitesse, contrôle d'unités | **Validé** : [comparaison TEME](../benchmarks/results/sgp4-orekit-summary.json) et [contrôles GPS/UTC](../benchmarks/results/orbit-cohort-summary.json). |
-| 7–8 décembre | Référence SPICE `FULL`, convergence numérique et cas tronqués | 3 h | Instants de référence et diagnostic de phase 2 | **À faire**. |
+| 7–8 décembre | Référence SPICE `FULL`, convergence numérique et cas tronqués | 3 h | Instants de référence et diagnostic de phase 2 | **Pilote G16 réalisé le 10 décembre** : [méthode et résultats](spice-shadow-pilot.md) ; extension à la cohorte à faire. |
 | 9–10 décembre | Comparaison SP3/TLE et cohorte multi-satellites | 3 h | Résultats bruts et appariement vérifiable | **Validé pour les positions** : [1 440 écarts](../benchmarks/results/orbit-cohort.csv). Appariement des éclipses à faire. |
 | 11–12 décembre | Statistiques, six courbes, revue des cas extrêmes | 5 h | Rapport chiffré, figures, limites et décision | **Validé pour l'orbite** : [résumé](../benchmarks/results/orbit-cohort-summary.json) et figures. Statistiques temporelles et décision à faire. |
 
-**Total prévu initialement : 16 heures** sur deux semaines. La comparaison des implémentations SGP4/SDP4 et la comparaison orbitale SP3 sur trois satellites et cinq journées, avec contrôle du temps GPS/UTC et justification du repère IGS00, sont réalisées dès le 2 décembre. Restent l'interpolation SP3, la référence SPICE et les mesures d'horaires d'éclipse. Si une source future manque, publier les phases déjà exécutées avec leur portée et reporter les chiffres correspondants sans les fabriquer.
+**Total prévu initialement : 16 heures** sur deux semaines. La comparaison des implémentations SGP4/SDP4 et la comparaison orbitale SP3 sur trois satellites et cinq journées, avec contrôle du temps GPS/UTC et justification du repère IGS00, sont réalisées dès le 2 décembre. Un pilote SPICE de géométrie est réalisé le 10 décembre. Restent l'interpolation SP3, l'extension de la référence SPICE à la cohorte et les statistiques d'horaires d'éclipse. Si une source future manque, publier les phases déjà exécutées avec leur portée et reporter les chiffres correspondants sans les fabriquer.

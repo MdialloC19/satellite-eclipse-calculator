@@ -1,0 +1,825 @@
+{
+  "cadences": {
+    "15": {
+      "events_at_15s_search_step": [
+        {
+          "clipped": true,
+          "et": 117460864.18238868,
+          "kind": "entry",
+          "utc": "2003-09-22T00:00:00.000000"
+        },
+        {
+          "clipped": false,
+          "et": 117461524.57194512,
+          "kind": "exit",
+          "utc": "2003-09-22T00:11:00.389556"
+        },
+        {
+          "clipped": false,
+          "et": 117501427.01904868,
+          "kind": "entry",
+          "utc": "2003-09-22T11:16:02.836663"
+        },
+        {
+          "clipped": false,
+          "et": 117504626.45247464,
+          "kind": "exit",
+          "utc": "2003-09-22T12:09:22.270089"
+        },
+        {
+          "clipped": false,
+          "et": 117544507.01417153,
+          "kind": "entry",
+          "utc": "2003-09-22T23:14:02.831789"
+        },
+        {
+          "clipped": false,
+          "et": 117547726.15493868,
+          "kind": "exit",
+          "utc": "2003-09-23T00:07:41.972556"
+        },
+        {
+          "clipped": false,
+          "et": 117587589.23449074,
+          "kind": "entry",
+          "utc": "2003-09-23T11:12:05.052111"
+        },
+        {
+          "clipped": false,
+          "et": 117590823.72534518,
+          "kind": "exit",
+          "utc": "2003-09-23T12:05:59.542966"
+        },
+        {
+          "clipped": false,
+          "et": 117630673.64982967,
+          "kind": "entry",
+          "utc": "2003-09-23T23:10:09.467453"
+        },
+        {
+          "clipped": true,
+          "et": 117633664.18237638,
+          "kind": "exit",
+          "utc": "2003-09-24T00:00:00.000000"
+        }
+      ],
+      "satellite_position": {
+        "max_at_exported_epochs_m": 1.221062264639618e-08,
+        "max_m": 8.413619190704324e-05,
+        "p95_m": 8.521212683962151e-06
+      },
+      "sun_position": {
+        "max_at_exported_epochs_m": 8.940848297473931e-05,
+        "max_m": 0.00033535898169668424,
+        "p95_m": 0.0001240273043792107
+      }
+    },
+    "30": {
+      "events_at_15s_search_step": [
+        {
+          "clipped": true,
+          "et": 117460864.18238868,
+          "kind": "entry",
+          "utc": "2003-09-22T00:00:00.000000"
+        },
+        {
+          "clipped": false,
+          "et": 117461524.57194512,
+          "kind": "exit",
+          "utc": "2003-09-22T00:11:00.389556"
+        },
+        {
+          "clipped": false,
+          "et": 117501427.01904868,
+          "kind": "entry",
+          "utc": "2003-09-22T11:16:02.836663"
+        },
+        {
+          "clipped": false,
+          "et": 117504626.45247464,
+          "kind": "exit",
+          "utc": "2003-09-22T12:09:22.270089"
+        },
+        {
+          "clipped": false,
+          "et": 117544507.01417153,
+          "kind": "entry",
+          "utc": "2003-09-22T23:14:02.831789"
+        },
+        {
+          "clipped": false,
+          "et": 117547726.15493868,
+          "kind": "exit",
+          "utc": "2003-09-23T00:07:41.972556"
+        },
+        {
+          "clipped": false,
+          "et": 117587589.23449074,
+          "kind": "entry",
+          "utc": "2003-09-23T11:12:05.052111"
+        },
+        {
+          "clipped": false,
+          "et": 117590823.72534518,
+          "kind": "exit",
+          "utc": "2003-09-23T12:05:59.542966"
+        },
+        {
+          "clipped": false,
+          "et": 117630673.64982967,
+          "kind": "entry",
+          "utc": "2003-09-23T23:10:09.467453"
+        },
+        {
+          "clipped": true,
+          "et": 117633664.18237638,
+          "kind": "exit",
+          "utc": "2003-09-24T00:00:00.000000"
+        }
+      ],
+      "satellite_position": {
+        "max_at_exported_epochs_m": 1.1647215137477994e-08,
+        "max_m": 0.00010518939816058463,
+        "p95_m": 1.8519194722167454e-05
+      },
+      "sun_position": {
+        "max_at_exported_epochs_m": 8.940848297473931e-05,
+        "max_m": 0.0004070030172781149,
+        "p95_m": 0.00016404980151154804
+      }
+    },
+    "60": {
+      "events_at_15s_search_step": [
+        {
+          "clipped": true,
+          "et": 117460864.18238868,
+          "kind": "entry",
+          "utc": "2003-09-22T00:00:00.000000"
+        },
+        {
+          "clipped": false,
+          "et": 117461524.57194512,
+          "kind": "exit",
+          "utc": "2003-09-22T00:11:00.389556"
+        },
+        {
+          "clipped": false,
+          "et": 117501427.01904868,
+          "kind": "entry",
+          "utc": "2003-09-22T11:16:02.836663"
+        },
+        {
+          "clipped": false,
+          "et": 117504626.45247464,
+          "kind": "exit",
+          "utc": "2003-09-22T12:09:22.270089"
+        },
+        {
+          "clipped": false,
+          "et": 117544507.01417153,
+          "kind": "entry",
+          "utc": "2003-09-22T23:14:02.831789"
+        },
+        {
+          "clipped": false,
+          "et": 117547726.15493868,
+          "kind": "exit",
+          "utc": "2003-09-23T00:07:41.972556"
+        },
+        {
+          "clipped": false,
+          "et": 117587589.23449074,
+          "kind": "entry",
+          "utc": "2003-09-23T11:12:05.052111"
+        },
+        {
+          "clipped": false,
+          "et": 117590823.72534518,
+          "kind": "exit",
+          "utc": "2003-09-23T12:05:59.542966"
+        },
+        {
+          "clipped": false,
+          "et": 117630673.64982967,
+          "kind": "entry",
+          "utc": "2003-09-23T23:10:09.467453"
+        },
+        {
+          "clipped": true,
+          "et": 117633664.18237638,
+          "kind": "exit",
+          "utc": "2003-09-24T00:00:00.000000"
+        }
+      ],
+      "satellite_position": {
+        "max_at_exported_epochs_m": 1.2202151870040997e-08,
+        "max_m": 0.00011453858374092855,
+        "p95_m": 3.4432030234604816e-05
+      },
+      "sun_position": {
+        "max_at_exported_epochs_m": 8.94070476912264e-05,
+        "max_m": 0.0004293011759349684,
+        "p95_m": 0.000265425401980441
+      }
+    }
+  },
+  "de440s_solar_sensitivity": {
+    "contact_shift_vs_orekit_sun_s": [
+      -2.682e-06,
+      -8.94e-07,
+      -2.682e-06,
+      -8.94e-07,
+      -2.682e-06,
+      -8.94e-07,
+      -2.682e-06,
+      -1.788e-06
+    ],
+    "events": [
+      {
+        "clipped": true,
+        "et": 117460864.18238868,
+        "kind": "entry",
+        "utc": "2003-09-22T00:00:00.000000"
+      },
+      {
+        "clipped": false,
+        "et": 117461524.57194243,
+        "kind": "exit",
+        "utc": "2003-09-22T00:11:00.389554"
+      },
+      {
+        "clipped": false,
+        "et": 117501427.01904778,
+        "kind": "entry",
+        "utc": "2003-09-22T11:16:02.836662"
+      },
+      {
+        "clipped": false,
+        "et": 117504626.45247196,
+        "kind": "exit",
+        "utc": "2003-09-22T12:09:22.270087"
+      },
+      {
+        "clipped": false,
+        "et": 117544507.01417063,
+        "kind": "entry",
+        "utc": "2003-09-22T23:14:02.831788"
+      },
+      {
+        "clipped": false,
+        "et": 117547726.154936,
+        "kind": "exit",
+        "utc": "2003-09-23T00:07:41.972554"
+      },
+      {
+        "clipped": false,
+        "et": 117587589.23448984,
+        "kind": "entry",
+        "utc": "2003-09-23T11:12:05.052110"
+      },
+      {
+        "clipped": false,
+        "et": 117590823.7253425,
+        "kind": "exit",
+        "utc": "2003-09-23T12:05:59.542963"
+      },
+      {
+        "clipped": false,
+        "et": 117630673.64982788,
+        "kind": "entry",
+        "utc": "2003-09-23T23:10:09.467451"
+      },
+      {
+        "clipped": true,
+        "et": 117633664.18237638,
+        "kind": "exit",
+        "utc": "2003-09-24T00:00:00.000000"
+      }
+    ],
+    "max_abs_contact_shift_s": 2.682e-06,
+    "solar_position_difference_vs_orekit": {
+      "max_m": 100.59733461683958,
+      "p95_m": 100.57836469953702,
+      "sample_step_s": 60
+    },
+    "source": "NAIF de440s.bsp, SUN relative to EARTH (399)"
+  },
+  "earth_frame_mismatch": {
+    "max_surface_displacement_m": 0.08661669060617228,
+    "median_surface_displacement_m": 0.07398644785458562
+  },
+  "gf_step_15_to_7_5_contact_shift_s": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "max_utc_et_roundtrip_s": 0.0,
+  "numpy": "2.5.5",
+  "orekit_event_input_sha256": "51594d56c0b7e22f1d717e22fb862dc3e2f9309eb7dfa4df9e29e238456a9e45",
+  "pilot": {
+    "norad_id": 27663,
+    "prn": "G16",
+    "tle_fixture": "benchmarks/fixtures/orbit-cohort-tles.tsv",
+    "tle_fixture_sha256": "eb845836b7361c2070891d4eafebb9d6b6eca671913de0eff1c77203d070a1f9",
+    "window_utc": [
+      "2003-09-22T00:00:00Z",
+      "2003-09-24T00:00:00Z"
+    ]
+  },
+  "pilot_thresholds": {
+    "fine_setting_shift_under_0_25_s": true,
+    "maximum_contact_error_at_most_5_s": true,
+    "p95_contact_error_at_most_2_s": true,
+    "zero_missed_physical_contacts": true
+  },
+  "search_step_convergence": {
+    "15.0": [
+      {
+        "clipped": true,
+        "et": 117460864.18238868,
+        "kind": "entry",
+        "utc": "2003-09-22T00:00:00.000000"
+      },
+      {
+        "clipped": false,
+        "et": 117461524.57194512,
+        "kind": "exit",
+        "utc": "2003-09-22T00:11:00.389556"
+      },
+      {
+        "clipped": false,
+        "et": 117501427.01904868,
+        "kind": "entry",
+        "utc": "2003-09-22T11:16:02.836663"
+      },
+      {
+        "clipped": false,
+        "et": 117504626.45247464,
+        "kind": "exit",
+        "utc": "2003-09-22T12:09:22.270089"
+      },
+      {
+        "clipped": false,
+        "et": 117544507.01417153,
+        "kind": "entry",
+        "utc": "2003-09-22T23:14:02.831789"
+      },
+      {
+        "clipped": false,
+        "et": 117547726.15493868,
+        "kind": "exit",
+        "utc": "2003-09-23T00:07:41.972556"
+      },
+      {
+        "clipped": false,
+        "et": 117587589.23449074,
+        "kind": "entry",
+        "utc": "2003-09-23T11:12:05.052111"
+      },
+      {
+        "clipped": false,
+        "et": 117590823.72534518,
+        "kind": "exit",
+        "utc": "2003-09-23T12:05:59.542966"
+      },
+      {
+        "clipped": false,
+        "et": 117630673.64982967,
+        "kind": "entry",
+        "utc": "2003-09-23T23:10:09.467453"
+      },
+      {
+        "clipped": true,
+        "et": 117633664.18237638,
+        "kind": "exit",
+        "utc": "2003-09-24T00:00:00.000000"
+      }
+    ],
+    "30.0": [
+      {
+        "clipped": true,
+        "et": 117460864.18238868,
+        "kind": "entry",
+        "utc": "2003-09-22T00:00:00.000000"
+      },
+      {
+        "clipped": false,
+        "et": 117461524.57194512,
+        "kind": "exit",
+        "utc": "2003-09-22T00:11:00.389556"
+      },
+      {
+        "clipped": false,
+        "et": 117501427.01904868,
+        "kind": "entry",
+        "utc": "2003-09-22T11:16:02.836663"
+      },
+      {
+        "clipped": false,
+        "et": 117504626.45247464,
+        "kind": "exit",
+        "utc": "2003-09-22T12:09:22.270089"
+      },
+      {
+        "clipped": false,
+        "et": 117544507.01417153,
+        "kind": "entry",
+        "utc": "2003-09-22T23:14:02.831789"
+      },
+      {
+        "clipped": false,
+        "et": 117547726.15493868,
+        "kind": "exit",
+        "utc": "2003-09-23T00:07:41.972556"
+      },
+      {
+        "clipped": false,
+        "et": 117587589.23449074,
+        "kind": "entry",
+        "utc": "2003-09-23T11:12:05.052111"
+      },
+      {
+        "clipped": false,
+        "et": 117590823.72534518,
+        "kind": "exit",
+        "utc": "2003-09-23T12:05:59.542966"
+      },
+      {
+        "clipped": false,
+        "et": 117630673.64982967,
+        "kind": "entry",
+        "utc": "2003-09-23T23:10:09.467453"
+      },
+      {
+        "clipped": true,
+        "et": 117633664.18237638,
+        "kind": "exit",
+        "utc": "2003-09-24T00:00:00.000000"
+      }
+    ],
+    "60.0": [
+      {
+        "clipped": true,
+        "et": 117460864.18238868,
+        "kind": "entry",
+        "utc": "2003-09-22T00:00:00.000000"
+      },
+      {
+        "clipped": false,
+        "et": 117461524.57194512,
+        "kind": "exit",
+        "utc": "2003-09-22T00:11:00.389556"
+      },
+      {
+        "clipped": false,
+        "et": 117501427.01904868,
+        "kind": "entry",
+        "utc": "2003-09-22T11:16:02.836663"
+      },
+      {
+        "clipped": false,
+        "et": 117504626.45247464,
+        "kind": "exit",
+        "utc": "2003-09-22T12:09:22.270089"
+      },
+      {
+        "clipped": false,
+        "et": 117544507.01417153,
+        "kind": "entry",
+        "utc": "2003-09-22T23:14:02.831789"
+      },
+      {
+        "clipped": false,
+        "et": 117547726.15493868,
+        "kind": "exit",
+        "utc": "2003-09-23T00:07:41.972556"
+      },
+      {
+        "clipped": false,
+        "et": 117587589.23449074,
+        "kind": "entry",
+        "utc": "2003-09-23T11:12:05.052111"
+      },
+      {
+        "clipped": false,
+        "et": 117590823.72534518,
+        "kind": "exit",
+        "utc": "2003-09-23T12:05:59.542966"
+      },
+      {
+        "clipped": false,
+        "et": 117630673.64982967,
+        "kind": "entry",
+        "utc": "2003-09-23T23:10:09.467453"
+      },
+      {
+        "clipped": true,
+        "et": 117633664.18237638,
+        "kind": "exit",
+        "utc": "2003-09-24T00:00:00.000000"
+      }
+    ],
+    "7.5": [
+      {
+        "clipped": true,
+        "et": 117460864.18238868,
+        "kind": "entry",
+        "utc": "2003-09-22T00:00:00.000000"
+      },
+      {
+        "clipped": false,
+        "et": 117461524.57194512,
+        "kind": "exit",
+        "utc": "2003-09-22T00:11:00.389556"
+      },
+      {
+        "clipped": false,
+        "et": 117501427.01904868,
+        "kind": "entry",
+        "utc": "2003-09-22T11:16:02.836663"
+      },
+      {
+        "clipped": false,
+        "et": 117504626.45247464,
+        "kind": "exit",
+        "utc": "2003-09-22T12:09:22.270089"
+      },
+      {
+        "clipped": false,
+        "et": 117544507.01417153,
+        "kind": "entry",
+        "utc": "2003-09-22T23:14:02.831789"
+      },
+      {
+        "clipped": false,
+        "et": 117547726.15493868,
+        "kind": "exit",
+        "utc": "2003-09-23T00:07:41.972556"
+      },
+      {
+        "clipped": false,
+        "et": 117587589.23449074,
+        "kind": "entry",
+        "utc": "2003-09-23T11:12:05.052111"
+      },
+      {
+        "clipped": false,
+        "et": 117590823.72534518,
+        "kind": "exit",
+        "utc": "2003-09-23T12:05:59.542966"
+      },
+      {
+        "clipped": false,
+        "et": 117630673.64982967,
+        "kind": "entry",
+        "utc": "2003-09-23T23:10:09.467453"
+      },
+      {
+        "clipped": true,
+        "et": 117633664.18237638,
+        "kind": "exit",
+        "utc": "2003-09-24T00:00:00.000000"
+      }
+    ]
+  },
+  "service_event_input_sha256": "4712a8d8ea3b1f176f6801eeea269c234a17489ea7dd693b5a6a92230281940a",
+  "service_minus_spice_contacts_s": [
+    {
+      "kind": "exit",
+      "service_utc": "2003-09-22T00:11:00.390Z",
+      "signed_difference_s": 0.000443503,
+      "spice_utc": "2003-09-22T00:11:00.389556"
+    },
+    {
+      "kind": "entry",
+      "service_utc": "2003-09-22T11:16:02.837Z",
+      "signed_difference_s": 0.00033696,
+      "spice_utc": "2003-09-22T11:16:02.836663"
+    },
+    {
+      "kind": "exit",
+      "service_utc": "2003-09-22T12:09:22.270Z",
+      "signed_difference_s": -8.9243e-05,
+      "spice_utc": "2003-09-22T12:09:22.270089"
+    },
+    {
+      "kind": "entry",
+      "service_utc": "2003-09-22T23:14:02.832Z",
+      "signed_difference_s": 0.000210956,
+      "spice_utc": "2003-09-22T23:14:02.831789"
+    },
+    {
+      "kind": "exit",
+      "service_utc": "2003-09-23T00:07:41.973Z",
+      "signed_difference_s": 0.000443563,
+      "spice_utc": "2003-09-23T00:07:41.972556"
+    },
+    {
+      "kind": "entry",
+      "service_utc": "2003-09-23T11:12:05.052Z",
+      "signed_difference_s": -0.000111282,
+      "spice_utc": "2003-09-23T11:12:05.052111"
+    },
+    {
+      "kind": "exit",
+      "service_utc": "2003-09-23T12:05:59.543Z",
+      "signed_difference_s": 3.4094e-05,
+      "spice_utc": "2003-09-23T12:05:59.542966"
+    },
+    {
+      "kind": "entry",
+      "service_utc": "2003-09-23T23:10:09.467Z",
+      "signed_difference_s": -0.000453085,
+      "spice_utc": "2003-09-23T23:10:09.467453"
+    }
+  ],
+  "spice_minus_orekit_contacts_s": [
+    {
+      "kind": "exit",
+      "orekit_utc": "2003-09-22T00:11:00.389742",
+      "signed_difference_s": -0.000185624,
+      "spice_utc": "2003-09-22T00:11:00.389556"
+    },
+    {
+      "kind": "entry",
+      "orekit_utc": "2003-09-22T11:16:02.836559",
+      "signed_difference_s": 0.000104383,
+      "spice_utc": "2003-09-22T11:16:02.836663"
+    },
+    {
+      "kind": "exit",
+      "orekit_utc": "2003-09-22T12:09:22.270274",
+      "signed_difference_s": -0.000185117,
+      "spice_utc": "2003-09-22T12:09:22.270089"
+    },
+    {
+      "kind": "entry",
+      "orekit_utc": "2003-09-22T23:14:02.831672",
+      "signed_difference_s": 0.000117108,
+      "spice_utc": "2003-09-22T23:14:02.831789"
+    },
+    {
+      "kind": "exit",
+      "orekit_utc": "2003-09-23T00:07:41.972740",
+      "signed_difference_s": -0.000183538,
+      "spice_utc": "2003-09-23T00:07:41.972556"
+    },
+    {
+      "kind": "entry",
+      "orekit_utc": "2003-09-23T11:12:05.051983",
+      "signed_difference_s": 0.000128657,
+      "spice_utc": "2003-09-23T11:12:05.052111"
+    },
+    {
+      "kind": "exit",
+      "orekit_utc": "2003-09-23T12:05:59.543146",
+      "signed_difference_s": -0.000179768,
+      "spice_utc": "2003-09-23T12:05:59.542966"
+    },
+    {
+      "kind": "entry",
+      "orekit_utc": "2003-09-23T23:10:09.467313",
+      "signed_difference_s": 0.000140041,
+      "spice_utc": "2003-09-23T23:10:09.467453"
+    }
+  ],
+  "spiceypy": "8.4.0",
+  "spk_cadence_30_to_15_contact_shift_s": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "spk_degree": 7,
+  "spk_type": 9,
+  "state_input_sha256": "016fbaca4264af0efbb30308767398f58c832079ebb3b05748088b11ca527c79",
+  "status": "pilot_geometry_comparison_not_final_validation",
+  "subwindows": {
+    "clipped_end": {
+      "clipped_endpoint_count": 1,
+      "events": [
+        {
+          "clipped": false,
+          "et": 117630673.64982948,
+          "kind": "entry",
+          "utc": "2003-09-23T23:10:09.467453"
+        },
+        {
+          "clipped": true,
+          "et": 117633664.18237638,
+          "kind": "exit",
+          "utc": "2003-09-24T00:00:00.000000"
+        }
+      ],
+      "interval_count": 1,
+      "max_contact_shift_vs_full_window_s": 1.9371509552001953e-07,
+      "physical_contact_count": 1,
+      "window_utc": [
+        "2003-09-23T22:00:00Z",
+        "2003-09-24T00:00:00Z"
+      ]
+    },
+    "clipped_start": {
+      "clipped_endpoint_count": 1,
+      "events": [
+        {
+          "clipped": true,
+          "et": 117460864.18238868,
+          "kind": "entry",
+          "utc": "2003-09-22T00:00:00.000000"
+        },
+        {
+          "clipped": false,
+          "et": 117461524.57194512,
+          "kind": "exit",
+          "utc": "2003-09-22T00:11:00.389556"
+        }
+      ],
+      "interval_count": 1,
+      "max_contact_shift_vs_full_window_s": 0.0,
+      "physical_contact_count": 1,
+      "window_utc": [
+        "2003-09-22T00:00:00Z",
+        "2003-09-22T01:00:00Z"
+      ]
+    },
+    "multiple_eclipses": {
+      "clipped_endpoint_count": 0,
+      "events": [
+        {
+          "clipped": false,
+          "et": 117501427.01904865,
+          "kind": "entry",
+          "utc": "2003-09-22T11:16:02.836663"
+        },
+        {
+          "clipped": false,
+          "et": 117504626.45247461,
+          "kind": "exit",
+          "utc": "2003-09-22T12:09:22.270089"
+        },
+        {
+          "clipped": false,
+          "et": 117544507.0141715,
+          "kind": "entry",
+          "utc": "2003-09-22T23:14:02.831789"
+        },
+        {
+          "clipped": false,
+          "et": 117547726.15493865,
+          "kind": "exit",
+          "utc": "2003-09-23T00:07:41.972556"
+        },
+        {
+          "clipped": false,
+          "et": 117587589.23449071,
+          "kind": "entry",
+          "utc": "2003-09-23T11:12:05.052111"
+        },
+        {
+          "clipped": false,
+          "et": 117590823.72534515,
+          "kind": "exit",
+          "utc": "2003-09-23T12:05:59.542966"
+        }
+      ],
+      "interval_count": 3,
+      "max_contact_shift_vs_full_window_s": 2.9802322387695312e-08,
+      "physical_contact_count": 6,
+      "window_utc": [
+        "2003-09-22T10:00:00Z",
+        "2003-09-23T13:00:00Z"
+      ]
+    },
+    "no_eclipse": {
+      "clipped_endpoint_count": 0,
+      "events": [],
+      "interval_count": 0,
+      "max_contact_shift_vs_full_window_s": 0.0,
+      "physical_contact_count": 0,
+      "window_utc": [
+        "2003-09-22T01:00:00Z",
+        "2003-09-22T10:00:00Z"
+      ]
+    }
+  },
+  "summary": {
+    "max_abs_15_to_7_5_search_step_contact_shift_s": 0.0,
+    "max_abs_30_to_15_spk_contact_shift_s": 0.0,
+    "max_abs_service_minus_spice_contact_s": 0.000453085,
+    "max_abs_spice_minus_orekit_contact_s": 0.000185624,
+    "p95_abs_service_minus_spice_contact_s": 0.0004497523,
+    "physical_contact_count": 8,
+    "service_interval_count": 5
+  },
+  "toolkit": "CSPICE_N0067"
+}
