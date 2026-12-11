@@ -162,7 +162,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 benchmarks/scripts/validate_recent_sp3_interpo
 
 ## Integration and project status
 
-A battery simulator can call the endpoint for a satellite and time window, then use the returned umbra intervals to set solar input during that window. Consumers should treat clipped endpoints as window boundaries and handle HTTP `400` before using a result. The application currently uses an in-memory H2 database with its console disabled; its deployment configuration needs review before production use.
+A battery simulator can call the endpoint for a satellite and time window, then use the returned umbra intervals to set solar input during that window. Consumers should treat clipped endpoints as window boundaries and handle HTTP `400` before using a result. The application currently uses an in-memory H2 database, with the H2 console disabled by default; its deployment configuration needs review before production use.
 
 For startup failures, check the server log for the missing UTC, EOP, ITRF, or JPL component and verify `OREKIT_DATA_PATH` and `OREKIT_DATA_VALIDATION_DATE`. See the [existing troubleshooting notes (French)](docs/erreurs_connues.md).
 
