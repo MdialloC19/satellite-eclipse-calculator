@@ -23,7 +23,7 @@
   },
   "selection_rule": "For each satellite and GPS day, choose the valid-checksum TLE whose UTC epoch is closest to 12:00 UTC; break ties by earlier epoch.",
   "sources": {
-    "manifest": "benchmarks/orbit-cohort-sources.json",
+    "manifest": "benchmarks/manifests/orbit-cohort-sources.json",
     "tle_cohort_sha256": "eb845836b7361c2070891d4eafebb9d6b6eca671913de0eff1c77203d070a1f9",
     "csv_sha256": "309a14efde72326b92895eb34fb398b5e977d974be413c20017298587d6d2b3d"
   },

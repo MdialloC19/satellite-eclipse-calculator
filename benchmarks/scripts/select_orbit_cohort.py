@@ -12,8 +12,8 @@ import json
 import zipfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ROOT / "benchmarks/orbit-cohort-sources.json"
+ROOT = Path(__file__).resolve().parents[2]
+SOURCES = ROOT / "benchmarks/manifests/orbit-cohort-sources.json"
 OUTPUT = ROOT / "benchmarks/fixtures/orbit-cohort-tles.tsv"
 
 

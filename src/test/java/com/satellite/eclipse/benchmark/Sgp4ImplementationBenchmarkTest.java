@@ -47,7 +47,7 @@ class Sgp4ImplementationBenchmarkTest {
         assertEquals(15, tles.size());
 
         Path reference = Path.of("benchmarks/results/sgp4-teme-reference.csv");
-        var manifest = new ObjectMapper().readTree(Path.of("benchmarks/sgp4-reference.json").toFile());
+        var manifest = new ObjectMapper().readTree(Path.of("benchmarks/manifests/sgp4-reference.json").toFile());
         String actualSha = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(reference)));
         assertEquals(manifest.get("reference_csv_sha256").asText(), actualSha);
         List<String> vectors = Files.readAllLines(reference);

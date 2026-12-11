@@ -116,6 +116,8 @@ La date de validation est un contrôle au démarrage et doit être couverte par 
 
 ## Validation scientifique
 
+Le [répertoire des benchmarks](benchmarks/README.md) décrit les entrées, les manifestes, les scripts et les résultats.
+
 Une comparaison avec l'implémentation [Vallado via `python-sgp4` 2.27](https://github.com/brandon-rhodes/python-sgp4) couvre **75 états TEME** provenant de 15 TLE historiques, à −12, −6, 0, +6 et +12 h de chaque époque. L'écart maximal Orekit–Vallado est **0,000010578 m** en position et **0,000000001542 m/s** en vitesse. Cela vérifie la cohérence numérique de la propagation SGP4/SDP4 ; **cela ne mesure pas la précision de l'orbite réelle ni des heures d'éclipse**. Les [vecteurs indépendants](benchmarks/results/sgp4-teme-reference.csv), les [écarts](benchmarks/results/sgp4-orekit-comparison.csv) et le [résumé](benchmarks/results/sgp4-orekit-summary.json) sont conservés.
 
 ![Écart entre les propagations Orekit et Vallado selon l'âge du TLE](benchmarks/results/sgp4-orekit-offsets.svg)
@@ -124,7 +126,17 @@ La suite logicielle couvre les erreurs HTTP, la validation des TLE et des dates,
 
 ![Médiane quotidienne des écarts orbitaux de trois satellites GPS](benchmarks/results/orbit-cohort.svg)
 
-Le [CSV de cohorte](benchmarks/results/orbit-cohort.csv), son [résumé par satellite et journée](benchmarks/results/orbit-cohort-summary.json) et le [manifeste des sources](benchmarks/orbit-cohort-sources.json) permettent d'examiner les 15 cas. Le premier cas G14 du 22 septembre reste illustré ci-dessous : **3,44 km en médiane**, **7,65 km au P95** et **7,83 km au maximum** sur 96 positions.
+Le [CSV de cohorte](benchmarks/results/orbit-cohort.csv), son [résumé par satellite et journée](benchmarks/results/orbit-cohort-summary.json) et le [manifeste des sources](benchmarks/manifests/orbit-cohort-sources.json) permettent d'examiner les 15 cas. Le premier cas G14 du 22 septembre reste illustré ci-dessous : **3,44 km en médiane**, **7,65 km au P95** et **7,83 km au maximum** sur 96 positions.
+
+L'interpolation SP3 a aussi été testée en retirant des positions connues : avec un pas de 30 minutes et 8 points, l'erreur de reconstruction est de **3,47 m en médiane**, **4,22 m au P95** et **43,99 m au maximum**, ce dernier près d'une borne de la cohorte. Ce test ne mesure pas les erreurs d'horaires d'éclipse. Les [résultats par satellite et par jour](benchmarks/results/sp3-interpolation-summary.json) et la [figure des quatre configurations](benchmarks/results/sp3-interpolation.svg) détaillent les limites de ce choix.
+
+Le protocole a aussi été rejoué sur cinq jours d'orbites finales IGS de **septembre 2025** (G14, G16, G28 ; repère IGb20). Avec 30 minutes et 8 points, l'erreur de reconstruction est de **3,405 m en médiane**, **4,996 m au P95** et **61,397 m au maximum**, ce dernier près de la borne finale. La [fiche du benchmark récent](docs/sp3-interpolation-recent-2025.md), son [manifeste](benchmarks/manifests/recent-sp3-sources.json), les [résultats détaillés](benchmarks/results/recent-sp3-interpolation-summary.json) et la [figure](benchmarks/results/recent-sp3-interpolation.svg) sont séparés de la cohorte historique. Ce n'est toujours pas une validation des horaires d'éclipse.
+
+Une [vérification de l'interpolation avec Orekit 11.3.3](docs/sp3-orekit-interpolation-comparison.md) couvre les **7 152 positions retirées** des cohortes 2003 et 2025. Avec les mêmes points conservés et la même fenêtre, l'écart maximal Python–Orekit est de **0,872 µm** ; les vecteurs Python publiés sont toutefois arrondis au micromètre par composante. Le propagateur SP3 d'Orekit reçoit uniquement les points conservés. Cet accord vérifie la mise en œuvre du modèle polynomial, pas la précision absolue de l'orbite ni les horaires d'éclipse. Les [écarts individuels](benchmarks/results/sp3-orekit-interpolation-comparison.csv) et le [résumé](benchmarks/results/sp3-orekit-interpolation-summary.json) sont disponibles.
+
+La [note scientifique sur les cohortes 2003 et 2025](docs/sp3-interpolation-study.pdf) et son [source LaTeX](docs/sp3-interpolation-study.tex) exposent les équations, le protocole et ses limites. Un [contrôle aux instants entre époques SP3 natives](docs/sp3-interepoch-validation-2025.md) utilise les orbites ESA à 5 minutes : avec un pas conservé de 15 minutes et huit points, l'erreur de reconstruction ESA est de **0,012 m en médiane** et **0,018 m au P95** sur 2 874 cibles. Il ne valide pas les horaires d'éclipse, qui restent à mesurer.
+
+![Erreur de reconstruction SP3 selon le pas et le nombre de points](benchmarks/results/sp3-interpolation.svg)
 
 ![Écart de position TLE–IGS mesuré au fil du temps](benchmarks/results/orbit-igs12371.svg)
 
@@ -132,18 +144,20 @@ La deuxième courbe montre la répartition des 96 écarts. Une proportion de 95 
 
 ![Répartition cumulative des écarts de position mesurés](benchmarks/results/orbit-igs12371-cdf.svg)
 
-Le [plan de validation scientifique](docs/plan-validation-scientifique.md) prévoit une comparaison à trajectoire identique avec NASA/JPL SPICE, puis la comparaison des bornes d’éclipse avec des orbites précises. **Les erreurs d’horaires d’entrée et de sortie n’ont pas encore été mesurées indépendamment.** Le [manifeste de référence](benchmarks/reference-manifest.json), le [CSV pilote](benchmarks/results/orbit-igs12371.csv) et son [résumé](benchmarks/results/orbit-igs12371-summary.json) conservent le premier cas.
+Le [plan de validation scientifique](docs/plan-validation-scientifique.md) et le [pilote SPICE G16](docs/spice-shadow-pilot.md) présentent la comparaison géométrique à trajectoire Orekit identique. **Les erreurs d’horaires d’entrée et de sortie face à une orbite indépendante n’ont pas encore été mesurées.** Le [manifeste de référence](benchmarks/manifests/reference-manifest.json), le [CSV pilote](benchmarks/results/orbit-igs12371.csv) et son [résumé](benchmarks/results/orbit-igs12371-summary.json) conservent le premier cas.
 
 Pour reproduire les comparaisons depuis la racine du dépôt :
 
 ```bash
 ./mvnw -B -ntp -Dtest=Sgp4ImplementationBenchmarkTest test
-python3 benchmarks/summarize_sgp4_comparison.py
+python3 benchmarks/scripts/summarize_sgp4_comparison.py
 ./mvnw -B -ntp -Dtest=Sp3OrbitBenchmarkTest test
 cp target/benchmark-orbit-igs12371.csv benchmarks/results/orbit-igs12371.csv
-python3 benchmarks/plot_orbit_pilot.py
+python3 benchmarks/scripts/plot_orbit_pilot.py
 ./mvnw -B -ntp -Dtest=Sp3OrbitCohortBenchmarkTest test
-python3 benchmarks/summarize_orbit_cohort.py
+python3 benchmarks/scripts/summarize_orbit_cohort.py
+PYTHONDONTWRITEBYTECODE=1 python3 benchmarks/scripts/validate_sp3_interpolation.py --check
+PYTHONDONTWRITEBYTECODE=1 python3 benchmarks/scripts/validate_recent_sp3_interpolation.py --check
 ```
 
 ## Intégration et état du projet
@@ -154,6 +168,6 @@ Si le démarrage échoue, vérifier dans les journaux les composants UTC, EOP, I
 
 ## Contribuer — aide recherchée
 
-Nous cherchons de l’aide pour [valider l’interpolation SP3 (#5)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/5) et [construire la référence indépendante SPICE (#6)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/6). La [comparaison des horaires d’éclipse (#7)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/7) et le [bilan statistique final (#8)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/8) dépendent de ces premières étapes. Signalez sur l’issue le périmètre que vous souhaitez prendre. Le [guide de contribution](CONTRIBUTING.md) explique l’installation, les tests, les données et les PR.
+Le pilote G16 est réalisé ; nous cherchons de l’aide pour [étendre la référence SPICE (#6)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/6). La [comparaison des horaires d’éclipse (#7)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/7) et le [bilan statistique final (#8)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/8) suivront. Signalez sur l’issue le périmètre que vous souhaitez prendre. Le [guide de contribution](CONTRIBUTING.md) explique l’installation, les tests, les données et les PR.
 
 Le code et la documentation originaux du projet sont sous [licence Apache-2.0](LICENSE). Les données scientifiques tierces ont leurs propres conditions et attributions, détaillées dans [DATA_SOURCES.md](DATA_SOURCES.md).

@@ -1,0 +1,764 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{libertinus,microtype}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage[a4paper,margin=1.85cm]{geometry}
+\usepackage{hyperref,xurl}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{placeins}
+\usepackage{needspace}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.75}
+\setlength{\textfloatsep}{20pt plus 3pt minus 2pt}
+\setlength{\intextsep}{18pt plus 3pt minus 2pt}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{10pt plus 2pt minus 2pt}
+\makeatother
+\hypersetup{colorlinks=true,urlcolor=blue!50!black,linkcolor=blue!50!black,citecolor=blue!50!black,
+pdftitle={Validation de l'interpolation locale des orbites SP3},pdfauthor={Moussa Diallo},
+pdfsubject={Étude comparative sur deux cohortes GPS et contrôle hors grille},
+pdfkeywords={SP3, GNSS, interpolation, Orekit, validation numérique}}
+\setlist[itemize]{leftmargin=1.5em,itemsep=1pt,topsep=2pt}
+\setlength{\parskip}{3.5pt plus 1pt minus .5pt}
+\setlength{\parindent}{0pt}
+\setlength{\abovedisplayskip}{11pt}
+\setlength{\belowdisplayskip}{11pt}
+\setlength{\abovedisplayshortskip}{8pt}
+\setlength{\belowdisplayshortskip}{8pt}
+\captionsetup{font=small,labelfont=bf,skip=9pt}
+\newcommand{\rubrique}[1]{\par\addvspace{.7\baselineskip}\noindent\textbf{#1}\par\nobreak}
+\renewcommand{\refname}{Références}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize Interpolation des orbites SP3}
+\fancyhead[R]{\footnotesize Validation numérique}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Validation de l'interpolation locale des orbites SP3\\[.18em]
+Étude comparative sur deux cohortes GPS et contrôle hors grille\par}
+\vspace{.7em}
+{\normalsize Moussa Diallo\par}
+{\small Projet Satellite Eclipse Calculator · Étude indépendante\par}
+{\small 11 décembre 2026\par}
+\end{center}
+\vspace{.2em}
+\begin{abstract}
+\noindent\textbf{Objectif.} Évaluer la reconstruction de positions orbitales SP3 par interpolation locale avant toute utilisation pour des événements d'éclipse.
+\par\medskip
+\noindent\textbf{Méthodes.} Des positions des orbites finales IGS de trois PRN GPS, du 22 au 26 septembre 2003 puis 2025, sont masquées et reconstruites par interpolation de Lagrange à quatre ou huit points. La grille ESA à cinq minutes de 2025 permet un contrôle entre les époques IGS ; Orekit 11.3.3 fournit une vérification numérique indépendante du code Python, à modèle identique.
+\par\medskip
+\noindent\textbf{Résultats.} Au pas conservé de 30 minutes et avec huit points, l'erreur 3D médiane vaut 3,471 m en 2003 et 3,405 m en 2025, sur 717 cibles par cohorte. Sur 2\,874 cibles ESA hors grille, avec un pas de 15 minutes et huit points, elle vaut 0,012 m (P95 : 0,018 m). Le plus grand écart Python--Orekit est de 0,872 $\mu$m sur 7\,152 comparaisons, sous réserve de l'arrondi des sorties Python.
+\par\medskip
+\noindent\textbf{Conclusion.} Ces contrôles étayent la reconstruction des produits étudiés, mais ne quantifient ni leur erreur orbitale physique ni l'erreur temporelle des éclipses.
+\end{abstract}
+\noindent\textbf{Mots-clés :} orbites SP3 ; GNSS ; interpolation de Lagrange ; validation numérique ; Orekit ; éclipse satellitaire.
+
+\section{Introduction}
+Le calculateur d'éclipses utilise un TLE propagé par SGP4 pour estimer les passages d'un satellite dans l'ombre terrestre~\cite{sgp4}. Une validation des horaires de passage suppose une trajectoire de comparaison disponible également entre les époques des fichiers SP3. L'interpolation de ces positions constitue donc une étape distincte, dont il faut mesurer l'erreur avant de comparer des événements.
+
+Cette étude pose la question suivante : \emph{avec quelle erreur une interpolation locale reconstruit-elle des positions SP3 volontairement masquées ?} Nous comparons deux espacements et deux tailles de fenêtre sur des orbites finales IGS de 2003 et de 2025, vérifions le calcul contre Orekit, puis examinons une grille ESA plus fine en 2025. Les tests portent sur des produits orbitaux et sur un prototype d'interpolation cartésienne ; ils ne sont pas encore une validation des horaires d'éclipse.
+
+\section{Données et conventions}
+Les produits SP3 de l'IGS fournissent des positions de satellites GPS à des époques séparées de 15 minutes~\cite{igs}. Nous utilisons ces positions à la fois comme points d'ajustement et, après retrait contrôlé, comme références d'évaluation. Les deux rôles restent séparés à chaque prédiction.
+
+Les conventions nécessaires à la lecture des résultats sont les suivantes :
+\begin{itemize}
+\item \textbf{Vecteurs et unités.} Une position est un vecteur $(x,y,z)$ en kilomètres. La norme euclidienne $\|\mathbf a-\mathbf b\|_2$ mesure une distance 3D ; le facteur $1000$ la convertit en mètres.
+\item \textbf{Interpolation polynomiale.} Un polynôme passant par $n$ positions voisines donne une estimation à l'instant masqué. Avec quatre points, son degré est au plus trois ; avec huit points, au plus sept. Le nombre de points n'est pas une garantie de précision.
+\item \textbf{Erreur et quantiles.} La médiane partage les erreurs observées en deux moitiés ; le P95 est la valeur au-dessous de laquelle se trouvent au moins 95\,\% des erreurs, selon la convention de rang précisée plus bas. Le maximum révèle des cas rares que la médiane peut masquer.
+\item \textbf{Temps et repère.} Les instants SP3 sont en temps GPS. Les coordonnées sont dans le repère terrestre IGS00 pour 2003 et IGb20 pour 2025. Comparer des trajectoires ou des événements exige des conventions de temps et de repère cohérentes.
+\end{itemize}
+La figure~\ref{fig:coordinates} relie la date inscrite dans le fichier à la position qu'elle désigne. Les axes et la trajectoire sont dessinés pour expliquer la notation, sans représenter les mesures de G14, G16 ou G28.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  every node/.style={font=\small},
+  axis/.style={-{Latex[length=2.6mm,width=1.8mm]},line width=.9pt,draw=gray!65},
+  vec/.style={-{Latex[length=3.8mm,width=2.9mm]},line width=1.8pt,draw=teal!60!black},
+  dashlink/.style={-{Latex[length=2.8mm,width=2mm]},line width=1.1pt,
+    draw=orange!80!black,dashed},
+  panel/.style={rounded corners=8pt,draw=gray!28,line width=1pt,
+    fill=blue!2,inner sep=0pt},
+  card/.style={rounded corners=5pt,line width=1pt,align=center,
+    inner xsep=4mm,inner ysep=3mm},
+  chip/.style={rounded corners=6pt,font=\footnotesize\bfseries,
+    text=white,inner xsep=7pt,inner ysep=3.5pt}
+]
+\node[panel,minimum width=15.4cm,minimum height=6.8cm] (frame) at (0,-.8) {};
+\node[chip,fill=blue!50!black] at (-3.9,2.3) {Coordonnées terrestres IGS00};
+\node[chip,fill=blue!50!black] at (3.9,2.3)  {Époques du fichier SP3};
+\coordinate (O) at (-4.7,-0.85);
+\begin{scope}[shift={(O)}]
+  \fill[black!12] (.32,-1.85) ellipse (1.4 and .34);
+  \shade[inner color=blue!4!white,outer color=blue!28!white] (0,0) circle (1.7);
+  \draw[blue!60!black,line width=1.1pt] (0,0) circle (1.7);
+  \draw[blue!45!black,line width=.5pt,opacity=.65] (0,0) ellipse (1.7 and .45);
+  \draw[blue!45!black,line width=.5pt,opacity=.65] (0,0) ellipse (.45 and 1.7);
+  \draw[blue!45!black,line width=.5pt,opacity=.65]
+    (-.68,1.56) arc (180:360:.68 and .22);
+  \draw[blue!45!black,line width=.5pt,opacity=.45,dashed]
+    (-.68,1.56) arc (180:0:.68 and .22);
+  \node[blue!65!black,font=\footnotesize\itshape] at (-.5,-1.1) {Terre};
+  \fill[blue!60!black] (0,0) circle (1.6pt);
+  \node[blue!60!black,font=\footnotesize,right=1pt] at (0,0) {$O$};
+\end{scope}
+\draw[axis] (O) -- ($(O)+(3.55,0)$) node[below left=1pt and -4pt] {$x$};
+\draw[axis] (O) -- ($(O)+(0,2.45)$) node[below right=0pt and -2pt] {$z$ (nord)};
+\draw[axis] (O) -- ($(O)+(-1.75,-1.75)$) node[below] {$y$};
+\coordinate (sat) at ($(O)+(55:2.5 and 2.2)$);
+\draw[vec] (O) -- (sat);
+\node[rotate=51,font=\large\bfseries,text=teal!60!black]
+  at (-4.05,.5) {$\mathbf r(t_i)$};
+\draw[orange!85!black,line width=1.1pt,fill=white] (sat) circle (5pt);
+\draw[orange!85!black,line width=.7pt] (sat) circle (3.7pt);
+\draw[orange!85!black,line width=.7pt] (sat) circle (2.4pt);
+\draw[gray!55,dash pattern=on 2.5pt off 2.5pt,line width=.8pt]
+  ($(O)+(-2.33,1.1)$) arc (150:-40:2.5 and 2.2);
+\node[orange!80!black,font=\footnotesize\bfseries,anchor=west]
+  at ($(sat)+(.14,.02)$) {satellite à $t_i$};
+\draw[dashlink] ($(sat)+(.42,-.1)$) to[out=-12,in=165] (1.15,1.05);
+\node[card,draw=orange!75!black,fill=orange!4,minimum width=5.4cm,
+  minimum height=20mm] (epoch) at (4.35,.4)
+  {\textcolor{orange!75!black}{\textbf{Une époque $t_i$ en temps GPS}}\\[1.5mm]
+   $\mathbf r(t_i)\;=\;(x_i,\;y_i,\;z_i)\ \text{en km}$};
+\draw[draw=gray!60,line width=1pt,-{Latex[length=2.6mm,width=1.8mm]}]
+  (1.7,-1.5) -- (7.0,-1.5);
+\foreach \x/\lbl in {2.3/t_0,4.35/t_1,6.4/t_2}{
+  \draw[gray!60,line width=1pt] (\x,-1.37) -- (\x,-1.63);
+  \node[blue!60!black,font=\small\bfseries] at (\x,-1.9) {$\lbl$};
+}
+\draw[gray!60,{Latex[length=2.2mm,width=1.6mm]}-{Latex[length=2.2mm,width=1.6mm]},
+  line width=.9pt] (2.3,-2.45) -- (4.35,-2.45);
+\draw[gray!60,{Latex[length=2.2mm,width=1.6mm]}-{Latex[length=2.2mm,width=1.6mm]},
+  line width=.9pt] (4.35,-2.45) -- (6.4,-2.45);
+\node[gray!70,font=\footnotesize] at (3.33,-2.75) {900 s};
+\node[gray!70,font=\footnotesize] at (5.38,-2.75) {900 s};
+\node[gray!65,font=\footnotesize\itshape,align=center]
+  at (4.35,-3.4) {une position $(x_i,y_i,z_i)$ par époque $t_i$};
+\end{tikzpicture}
+\caption{Lecture d'une position SP3. Le temps GPS indique \emph{quand} ; le triplet IGS00 indique \emph{où}, en kilomètres depuis le centre terrestre. Chaque époque possède son propre triplet. Les axes sont schématiques et les distances ne sont pas à l'échelle.}
+\label{fig:coordinates}
+\end{figure}
+\FloatBarrier
+
+\rubrique{Que signifie « temps GPS » ?}
+C'est l'échelle de temps utilisée pour dater les positions dans ces fichiers SP3-a~\cite{sp3}. Elle avance continûment, sans ajout de secondes intercalaires, contrairement à l'UTC de nos horloges civiles~\cite{gpsclock}. Ainsi, deux époques SP3 séparées de 15 minutes sont séparées de 900 secondes en temps GPS. Une heure affichée en GPS ne doit pas être lue directement comme une heure UTC : la conversion demande le décalage valable à la date étudiée. Ici, tous les instants comparés restent en temps GPS ; nous ne faisons pas cette conversion.
+
+\rubrique{Que sont les coordonnées ?}
+À chaque instant $t_i$, une ligne de position SP3 donne trois coordonnées $(x_i,y_i,z_i)$ en kilomètres, suivies d'une valeur d'horloge satellite que nous n'utilisons pas~\cite{sp3}. Les trois coordonnées situent le satellite par rapport au centre de la Terre dans le repère cartésien terrestre IGS00, utilisé par l'IGS pendant la période étudiée et aligné sur ITRF2000~\cite{igsframes}. L'axe $z$ pointe vers le nord ; $x$ et $y$ complètent les directions liées à la Terre. Ce ne sont ni une latitude et une longitude, ni des coordonnées d'un repère fixe par rapport aux étoiles. Notre erreur compare deux triplets exprimés \emph{au même instant et dans le même repère} : $1000\sqrt{(\widehat x_i-x_i)^2+(\widehat y_i-y_i)^2+(\widehat z_i-z_i)^2}$ mètres.
+
+\subsection{Cohortes et provenance des données}
+Les fichiers analysés sont des produits orbitaux finaux de l'International GNSS Service (IGS)~\cite{igs} : ils constituent des références de reconstruction, et non des mesures de vérité physique.
+
+\rubrique{Cohorte historique (2003)}
+La cohorte figée couvre les PRN GPS G14, G16 et G28 du 22 au 26 septembre 2003. Un PRN identifie un signal GPS ; sa correspondance avec un engin physique doit être vérifiée pour la date étudiée. Chaque couple satellite--jour possède 96 positions espacées de 900 s, soit 1\,440 positions au total. Le repère terrestre IGS00 était alors en vigueur et aligné sur ITRF2000~\cite{igsframes}. Les cinq fichiers et leurs empreintes SHA-256 sont conservés dans \path{benchmarks/manifests/orbit-cohort-sources.json}. Le script contrôle les empreintes, le repère, la cadence, l'ordre, les doublons et les coordonnées manquantes avant toute mesure. Les jours consécutifs sont joints par PRN pour éviter une rupture artificielle à minuit GPS.
+
+\rubrique{Cohorte récente (2025)}
+Le même protocole est rejoué du 22 au 26 septembre 2025 sur des orbites finales IGS en IGb20, avec les mêmes \emph{étiquettes} PRN, sans supposer qu'il s'agit des mêmes engins. Les sources et résultats sont séparés dans \path{benchmarks/manifests/recent-sp3-sources.json} et \path{benchmarks/results/recent-sp3-interpolation-summary.json}. Un produit final ESA à cinq minutes, identifié dans \path{benchmarks/manifests/esa-2025-5min-sources.json}, sert ensuite au contrôle entre époques IGS. Aucun TLE de 2025 n'est comparé ici.
+
+\rubrique{Pourquoi septembre 2003 ?}
+Pour ces cinq journées, nous avons pu réunir des TLE historiques et des orbites finales IGS des mêmes satellites, vérifier les identités PRN--NORAD, puis figer les sources. La date n'a aucune propriété favorable à l'interpolation : elle fournit un cas historique reproductible. La cohorte 2025 teste si la hiérarchie des méthodes se répète sur des données plus récentes.
+
+\section{Méthodes}
+\subsection{Retrait des positions et interpolation locale}
+\rubrique{Idée sans formule}
+Imaginons deux positions connues, 0 km à la minute 0 et 10 km à la minute 10. Une droite estime 5 km à la minute 5. Pour une orbite courbe, cette droite est trop simple : notre prototype ajuste localement un polynôme sur quatre ou huit positions conservées. Nous retirons ensuite une vraie position SP3, estimons sa valeur à partir des autres et comparons estimation et valeur retirée. L'exemple numérique illustre le principe ; il ne fait pas partie des mesures.
+
+Le protocole de la figure~\ref{fig:protocol} sépare les positions servant à l'ajustement de celles utilisées comme référence. Une position masquée ne peut pas aider à prédire sa propre valeur.
+
+Soit $\mathbf r_i\in\mathbb R^3$ une position SP3, en kilomètres, à l'instant GPS $t_i$. Pour une cible $t$ non conservée, nous prenons $n\in\{4,8\}$ échantillons voisins parmi les seuls points conservés. Leurs abscisses normalisées sont $u_j=(t_j-t)/(900\,\mathrm{s})$. L'interpolant cartésien de Lagrange, évalué composante par composante, est
+\begin{equation}
+\begin{aligned}
+\widehat{\mathbf r}_{n}(t)
+  &= \displaystyle\sum_{j=1}^{n}\mathbf r_j\,L_j(0),\\[.35em]
+L_j(0)
+  &= \displaystyle\prod_{\substack{k=1\\k\ne j}}^{n}
+     \dfrac{-u_k}{u_j-u_k}.
+\end{aligned}
+\label{eq:lagrange}
+\end{equation}
+Quatre points donnent un polynôme local de degré trois ; huit points, de degré sept. La formule est la forme de base de Lagrange ; la forme barycentrique étudiée par Berrut et Trefethen~\cite{berrut} est mathématiquement équivalente, mais \emph{n'est pas} celle implémentée ici. Le nombre de points est limité à huit, et les termes sont sommés avec \texttt{math.fsum}.
+
+Si une composante $r_q$ de la trajectoire est $n$ fois dérivable sur la fenêtre, le reste théorique s'écrit, pour un certain $\xi_q$ dans cette fenêtre,
+\begin{equation}
+r_q(t)-\widehat r_{n,q}(t)
+  = \dfrac{r_q^{(n)}(\xi_q)}{n!}
+    \displaystyle\prod_{j=1}^{n}(t-t_j).
+\label{eq:remainder}
+\end{equation}
+Les dérivées requises ne sont pas connues ici : cette expression explique l'influence du pas et de la géométrie des points, mais ne fournit \emph{aucune} borne numérique pour la cohorte.
+
+Un point sur deux est conservé : l'espacement des points d'ajustement vaut alors 1\,800 s et les autres points servent à l'évaluation. Nous répétons l'expérience en conservant un point sur quatre, soit 3\,600 s, pour tester la sensibilité au pas. La fenêtre locale se décale près des extrémités. Toute cible située après le dernier point conservé est exclue ; aucune extrapolation n'est autorisée. Les mêmes cibles sont utilisées pour comparer les deux ordres.
+
+Les choix $n=4$ et $n=8$, les deux pas et la règle d'exclusion figurent dans le commit de protocole \texttt{4592f80}, antérieur au commit des résultats \texttt{626e865}. Cette chronologie évite de choisir l'ordre après avoir vu les erreurs.
+
+
+\subsection{Mesures d'erreur et statistiques}
+Pour chaque cible $t_i$, l'erreur spatiale et la différence entre méthodes sont, en mètres,
+\begin{equation}
+\begin{aligned}
+e_n(t_i) &= 1000\,\bigl\|\widehat{\mathbf r}_{n}(t_i)-\mathbf r_i\bigr\|_2,\\[.3em]
+d(t_i) &= 1000\,\bigl\|\widehat{\mathbf r}_{8}(t_i)-\widehat{\mathbf r}_{4}(t_i)\bigr\|_2.
+\end{aligned}
+\label{eq:error}
+\end{equation}
+Chaque $e_i$ est une distance positive entre une estimation et une position retirée. Nous calculons
+\begin{equation}
+\overline e=\dfrac{1}{N}\sum_{i=1}^{N}e_i,
+\qquad
+\mathrm{RMSE}=\sqrt{\dfrac{1}{N}\sum_{i=1}^{N}e_i^2}.
+\end{equation}
+La \textbf{moyenne} additionne les erreurs puis divise par leur nombre. La \textbf{médiane} partage les erreurs triées en deux moitiés. La \textbf{RMSE} donne plus de poids aux grandes erreurs, car elle moyenne leurs carrés avant de prendre la racine. Le \textbf{P95} est la valeur de rang $\lceil0{,}95N\rceil$ parmi les erreurs triées : au moins 95\,\% des valeurs ne la dépassent pas. Le \textbf{maximum} est la pire erreur observée. Ces statistiques décrivent les $N$ positions testées, qui restent corrélées dans le temps.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  every node/.style={font=\small},
+  card/.style={rounded corners=4pt,line width=1pt,align=center,
+    inner xsep=4mm,inner ysep=3mm,minimum height=15mm},
+  common/.style={card,draw=blue!40!black,fill=blue!3,text width=9.6cm},
+  retained/.style={card,draw=teal!65!black,fill=teal!5,text width=5.6cm},
+  hidden/.style={card,draw=orange!75!black,fill=orange!6,text width=5.6cm},
+  outcome/.style={common,draw=purple!60!black,fill=purple!4},
+  arrow/.style={-{Latex[length=3.0mm,width=2.3mm]},
+    line width=1.3pt,rounded corners=4pt,shorten >=1.5mm},
+  flow/.style={arrow,draw=blue!40!black},
+  fitted/.style={arrow,draw=teal!65!black},
+  held/.style={arrow,draw=orange!75!black}
+]
+\node[common] (source) at (0,0) {\textbf{Orbites finales IGS}\\[1mm]Positions SP3 connues, toutes les 15 min};
+\node[common] (split) at (0,-2.35) {\textbf{Partition fixée avant mesure}\\[1mm]On conserve un point sur deux ou sur quatre};
+\node[retained] (fit) at (-3.7,-5.3) {\textcolor{teal!65!black}{\textbf{Points conservés}}\\[1mm]Espacement 30 ou 60 min\\Seuls points d'ajustement};
+\node[hidden] (truth) at (3.7,-5.3) {\textcolor{orange!75!black}{\textbf{Points masqués}}\\[1mm]Positions SP3 connues\\Exclues de l'ajustement};
+\node[retained] (model) at (-3.7,-8.15) {\textcolor{teal!65!black}{\textbf{Interpolation locale}}\\[1mm]Lagrange à 4 ou 8 points\\Estimation $\widehat{\mathbf r}_n(t_i)$};
+\node[hidden] (reference) at (3.7,-8.15) {\textcolor{orange!75!black}{\textbf{Référence d'évaluation}}\\[1mm]Positions inchangées $\mathbf r_i$\\Aux mêmes instants $t_i$};
+\node[common] (compare) at (0,-11.35) {\textbf{Comparaison aux mêmes instants}\\[1mm]Position estimée $\widehat{\mathbf r}_n(t_i)$ contre position connue $\mathbf r_i$};
+\node[outcome] (metrics) at (0,-13.9) {\textcolor{purple!60!black}{\textbf{Erreur 3D et synthèse}}\\[1mm]$e_n(t_i)$, moyenne, médiane, RMSE, P95 et maximum};
+\draw[flow] (source.south) -- (split.north);
+\coordinate (fork) at (0,-3.45);
+\draw[draw=blue!40!black,line width=1.3pt] (split.south) -- (fork);
+\draw[fitted] (fork) -| (fit.north);
+\draw[held] (fork) -| (truth.north);
+\fill[blue!40!black] (fork) circle (2pt);
+\draw[fitted] (fit.south) -- (model.north);
+\draw[held] (truth.south) -- (reference.north);
+\draw[fitted] (model.south) -- (-3.7,-9.6) -| ([xshift=-2.5cm]compare.north);
+\draw[held] (reference.south) -- (3.7,-9.6) -| ([xshift=2.5cm]compare.north);
+\draw[flow] (compare.south) -- (metrics.north);
+\end{tikzpicture}
+\caption{Protocole de validation par retrait de positions connues. Les branches verte et orange restent séparées jusqu'à la comparaison ; à pas donné, les méthodes à quatre et huit points utilisent les mêmes cibles masquées.}
+\label{fig:protocol}
+\end{figure}
+\FloatBarrier
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1.8cm,y=1.3cm,>=Latex,every node/.style={font=\small}]
+  \fill[blue!4,rounded corners=6pt] (-.28,-.55) rectangle (7.28,2.35);
+  \draw[blue!45!black,dashed,line width=.9pt,rounded corners=6pt]
+    (-.28,-.55) rectangle (7.28,2.35);
+  \node[fill=blue!45!black,text=white,rounded corners=3pt,
+        font=\small\bfseries,inner xsep=3mm,inner ysep=1.6mm]
+    at (3.5,2.35) {Fenêtre locale : 8 positions conservées};
+  \draw[gray!60,line width=1.3pt] plot[smooth,tension=.9] coordinates {
+    (0,0) (1,.38) (2,.68) (3,.88) (3.5,.95) (4,.95)
+    (5,.88) (6,.72) (7,.48)
+  };
+  \draw[purple!75!black,densely dashed,line width=1.1pt] plot[smooth,tension=1.1] coordinates {
+    (0,.02) (1,.40) (2,.70) (3,.90) (3.3,1.05) (3.5,1.47)
+    (3.7,1.05) (4,.98) (5,.90) (6,.74) (7,.50)
+  };
+  \foreach \x/\y in {0/0,1/.38,2/.68,3/.88,4/.95,5/.88,6/.72,7/.48}{
+    \fill[white] (\x,\y) circle (3.4pt);
+    \fill[teal!65!black] (\x,\y) circle (2.8pt);
+  }
+  \draw[orange!80!black,densely dotted,line width=.9pt]
+    (3.5,-.55) -- (3.5,.95);
+  \draw[orange!80!black,line width=1.3pt,fill=white] (3.5,.95) circle (3.4pt);
+  \draw[purple!75!black,line width=1.5pt]
+    (3.5,1.47) ++(-.10,-.10) -- ++(.20,.20)
+    (3.5,1.47) ++(-.10,.10) -- ++(.20,-.20);
+  \draw[{Latex[length=2.2mm]}-{Latex[length=2.2mm]},purple!75!black,
+        line width=1pt,shorten <=5pt,shorten >=5pt]
+    (3.5,.95) -- (3.5,1.47);
+  \node[purple!75!black,anchor=west,fill=white,fill opacity=.85,
+        text opacity=1,inner sep=1.5pt] at (3.72,1.35)
+    {écart $e_8(t_i)$, exagéré};
+  \draw[-{Latex[length=2.5mm]},gray!65!black,line width=.9pt]
+    (-.15,-1.05) -- (7.30,-1.05) node[right] {temps GPS};
+  \foreach \x in {0,1,2,3,4,5,6,7}
+    \draw[teal!65!black,line width=.8pt] (\x,-.98) -- (\x,-1.12);
+  \draw[orange!80!black,line width=1.2pt] (3.5,-.96) -- (3.5,-1.14);
+  \node[orange!80!black,anchor=north] at (3.5,-1.20)
+    {$t_i$ : instant masqué};
+  \draw[{Latex[length=1.8mm]}-{Latex[length=1.8mm]},gray!60!black,
+        line width=.7pt] (0,-.70) -- (1,-.70)
+    node[midway,below,gray!60!black,font=\footnotesize] {30 min};
+  \node[anchor=west,fill=teal!8,draw=teal!50!black,rounded corners=3pt,
+        inner xsep=2.5mm,inner ysep=1.8mm,text=teal!65!black]
+    at (-.15,-1.85) {$\bullet$ position conservée};
+  \node[anchor=west,fill=orange!8,draw=orange!60!black,rounded corners=3pt,
+        inner xsep=2.5mm,inner ysep=1.8mm,text=orange!80!black]
+    at (2.55,-1.85) {$\circ$ position retirée $\mathbf r_i$};
+  \node[anchor=west,fill=purple!6,draw=purple!55!black,rounded corners=3pt,
+        inner xsep=2.5mm,inner ysep=1.8mm,text=purple!75!black]
+    at (5.05,-1.85) {$\times$ estimation $\widehat{\mathbf r}_8(t_i)$};
+\end{tikzpicture}
+\caption{Géométrie illustrative du cas « 30 min / 8 points ». Les points verts sont espacés de 30 min ; la position orange, connue dans le SP3 d'origine, est masquée pendant l'ajustement puis comparée à l'estimation violette. L'écart est volontairement exagéré pour être visible. Le dessin est une projection 2D sans échelle ; les erreurs publiées utilisent la distance 3D.}
+\label{fig:geometry}
+\end{figure}
+
+La figure~\ref{fig:geometry} montre cette séparation sur une projection plane : les huit positions conservées entourent l'instant masqué. Le point prédit est comparé à la vraie position retirée seulement \emph{après} l'interpolation.
+
+\FloatBarrier
+
+\section{Résultats}
+\subsection{Reconstruction sur la grille native : 2003}
+\begin{table}[h]
+\centering\small
+\caption{Cohorte 2003 (IGS00) : erreur 3D contre les positions SP3 retirées. Les cinq dernières colonnes sont en mètres ; $N$ est le nombre de positions testées.}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+Pas & Points & $N$ & Moyenne & Médiane & RMSE & P95 & Maximum \\
+\midrule
+30 min & 4 & 717 & 3\,631,1 & 3\,616,9 & 3\,642,3 & 3\,932,9 & 6\,121,0 \\
+30 min & 8 & 717 & 3,82 & 3,47 & 5,1 & 4,22 & 43,99 \\
+60 min & 4 & 1\,071 & 46\,332,9 & 42\,940,5 & 47\,190,5 & 60\,301,8 & 100\,991,8 \\
+60 min & 8 & 1\,071 & 797,6 & 591,9 & 1\,343,6 & 925,4 & 11\,569,6 \\
+\bottomrule
+\end{tabular}
+\label{tab:results}
+\end{table}
+
+\rubrique{Lire une ligne du tableau}
+« 30 min / 8 points » signifie que nous gardons une position SP3 toutes les 30 minutes et estimons les positions retirées avec huit positions voisines. Sur 717 cibles, la moitié des erreurs ne dépasse pas 3,47 m (médiane), leur moyenne est 3,82 m, leur RMSE 5,1 m, 95\,\% ne dépassent pas 4,22 m, et la plus grande atteint 43,99 m. La RMSE supérieure à la moyenne et la différence entre P95 et maximum signalent quelques erreurs nettement plus fortes, examinées près des bornes plus bas.
+
+\rubrique{Comparer les lignes}
+À pas de 30 min identique, les méthodes à quatre et huit points prédisent les \emph{mêmes} 717 positions : la comparaison est directe. La médiane vaut environ 3,6 km avec quatre points et 3,47 m avec huit, dans cette cohorte seulement. Entre 30 et 60 min, le nombre de cibles change (717 contre 1\,071) : les statistiques montrent une sensibilité au pas, mais ne comparent pas deux listes de cibles identiques. Le tableau décrit ce qui a été mesuré ; il n'établit pas à lui seul la cause des grands écarts de la méthode à quatre points.
+
+Les figures~\ref{fig:daily} et~\ref{fig:daily-zoom} montrent les maxima pour le cas 30 minutes et huit points. Les trois séries restent proches de 4 m les jours centraux et augmentent au début et à la fin de la cohorte. Les résumés par satellite et par jour, y compris les médianes et P95, sont conservés dans \path{benchmarks/results/sp3-interpolation-summary.json}.
+
+\begin{figure}[!htb]
+\centering
+\textbf{Vue générale : cinq jours}\\[.3em]
+\begin{tikzpicture}
+\begin{axis}[
+    width=.96\linewidth,height=6.6cm,
+    xmin=21.8,xmax=26.2,xtick={22,23,24,25,26},
+    xlabel={Jour de septembre 2003 (temps GPS)},
+    ylabel={Erreur maximale quotidienne (m)},
+    ymode=log,log basis y=10,ymin=3.2,ymax=55,
+    ytick={4,10,40},yticklabels={4,10,40},
+    grid=major,grid style={gray!22},
+    legend style={at={(.5,1.04)},anchor=south,legend columns=3,draw=none},
+    tick label style={font=\small},label style={font=\small},
+]
+\addplot+[thick,mark=*,mark size=3pt,blue!65!black] coordinates {(22,42.249) (23,3.613) (24,3.615) (25,3.614) (26,43.991)};
+\addlegendentry{G14}
+\addplot+[thick,mark=square*,mark size=3pt,orange!80!black] coordinates {(22,43.627) (23,3.613) (24,3.612) (25,3.613) (26,39.758)};
+\addlegendentry{G16}
+\addplot+[thick,mark=triangle*,mark size=3pt,green!45!black] coordinates {(22,36.734) (23,4.252) (24,4.256) (25,4.258) (26,35.129)};
+\addlegendentry{G28}
+\end{axis}
+\end{tikzpicture}
+\caption{Cohorte 2003 : maximum quotidien des erreurs sur points SP3 retirés, pas de 30 min, Lagrange à huit points. Vue générale sur axe logarithmique ; les jours sont continus dans le calcul malgré la séparation visuelle.}
+\label{fig:daily}
+\end{figure}
+\FloatBarrier
+\begin{figure}[!htb]
+\centering
+\textbf{Zoom : jours centraux}\\[.2em]
+\begin{tikzpicture}
+\begin{axis}[
+    width=.96\linewidth,height=7.0cm,
+    xmin=22.8,xmax=25.2,xtick={23,24,25},
+    xlabel={Jour de septembre 2003 (temps GPS)},
+    ylabel={Erreur maximale quotidienne (m)},
+    ymin=3.5,ymax=4.35,ytick={3.6,3.8,4.0,4.2},
+    grid=major,grid style={gray!22},
+    tick label style={font=\small},label style={font=\small},
+]
+\addplot+[thick,mark=square*,mark size=4pt,orange!80!black] coordinates {(23,3.613) (24,3.612) (25,3.613)};
+\addplot+[thick,mark=*,mark size=2.5pt,blue!65!black] coordinates {(23,3.613) (24,3.615) (25,3.614)};
+\addplot+[thick,mark=triangle*,mark size=3pt,green!45!black] coordinates {(23,4.252) (24,4.256) (25,4.258)};
+\end{axis}
+\end{tikzpicture}
+\caption{Cohorte 2003 : agrandissement linéaire des maxima des jours 23 à 25. Les marques G14 et G16 se recouvrent presque car leurs valeurs diffèrent de 0 à 0,003 m.}
+\label{fig:daily-zoom}
+\end{figure}
+\FloatBarrier
+
+La moyenne et le P95 ne résument pas toute la queue de distribution. Pour le même pas de 30 min, nous définissons le quantile empirique par
+\begin{equation}
+Q_n(p)=e_{n,(\lceil pN\rceil)},\qquad 0<p\leq1,\qquad
+Q_n(0)=\min_i e_{n,i}.
+\label{eq:quantile}
+\end{equation}
+Les figures~\ref{fig:quantiles} et~\ref{fig:quantiles-tail} relient une sélection de ces quantiles exacts ; les segments ne représentent pas un modèle continu.
+
+\begin{figure}[!htb]
+\centering
+\textbf{Huit points : ensemble des percentiles}\\[.3em]
+\begin{tikzpicture}
+\begin{axis}[
+    width=.96\linewidth,height=7.3cm,
+    xmin=-1,xmax=101,xtick={0,25,50,75,100},
+    xlabel={Percentile empirique $p$ (\%)},
+    ylabel={$Q_8(p)$ (m)},
+    ymode=log,log basis y=10,ymin=2,ymax=60,
+    ytick={3,5,10,40},yticklabels={3,5,10,40},
+    grid=major,grid style={gray!22},
+    tick label style={font=\small},label style={font=\small},
+]
+\addplot+[thick,mark=*,mark size=3pt,blue!65!black] coordinates {
+    (0,2.674) (5,2.762) (25,3.301) (50,3.471) (75,3.602)
+    (90,4.050) (95,4.223) (98,4.450) (99,10.118) (99.5,39.758) (100,43.991)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Cohorte 2003 : quantiles empiriques de l'erreur 3D pour huit points, pas de 30 min, $N=717$. L'axe vertical est logarithmique ; chaque marque est un quantile mesuré, et les segments guident seulement l'œil.}
+\label{fig:quantiles}
+\end{figure}
+\FloatBarrier
+\begin{figure}[!htb]
+\centering
+\textbf{Huit points : zoom sur les percentiles 90 à 100}\\[.2em]
+\begin{tikzpicture}
+\begin{axis}[
+    width=.96\linewidth,height=6.4cm,
+    xmin=89.5,xmax=100.5,xtick={90,92,94,96,98,100},
+    xlabel={Percentile empirique $p$ (\%)},
+    ylabel={$Q_8(p)$ (m)},
+    ymode=log,log basis y=10,ymin=3.8,ymax=60,
+    ytick={4,5,10,20,40},yticklabels={4,5,10,20,40},
+    grid=major,grid style={gray!22},
+    tick label style={font=\small},label style={font=\small},
+]
+\addplot+[thick,mark=*,mark size=3pt,blue!65!black] coordinates {
+    (90,4.050) (95,4.223) (98,4.450) (99,10.118) (99.5,39.758) (100,43.991)
+};
+\end{axis}
+\end{tikzpicture}
+\par\medskip\textbf{Quatre points : échelle adaptée à ses erreurs}\\[.2em]
+\begin{tikzpicture}
+\begin{axis}[
+    width=.96\linewidth,height=7.3cm,
+    xmin=-1,xmax=101,xtick={0,25,50,75,100},
+    xlabel={Percentile empirique $p$ (\%)},
+    ylabel={$Q_4(p)$ (m)},
+    ymin=3000,ymax=6400,
+    ytick={3000,4000,5000,6000},yticklabels={3\,000,4\,000,5\,000,6\,000},
+    grid=major,grid style={gray!22},
+    tick label style={font=\small},label style={font=\small},
+]
+\addplot+[thick,mark=square*,mark size=3pt,orange!80!black] coordinates {
+    (0,3191.495) (5,3305.427) (25,3429.751) (50,3616.922) (75,3796.074)
+    (90,3895.921) (95,3932.930) (98,3948.892) (99,3954.138)
+    (99.5,5641.311) (100,6121.023)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Cohorte 2003 : détail de la queue des quantiles à huit points et échelle adaptée aux erreurs à quatre points, pour les mêmes 717 cibles. Le panneau bleu est logarithmique ; le panneau orange est linéaire. Les échelles distinctes préservent la lisibilité des deux méthodes.}
+\label{fig:quantiles-tail}
+\end{figure}
+
+Pour huit points, $Q_8(0{,}95)=4{,}22$ m, mais $Q_8(0{,}99)=10{,}12$ m et $Q_8(0{,}995)=39{,}76$ m. Le P95 seul masque donc des erreurs rares près des extrémités.
+
+À 30 minutes, huit points réduisent fortement l'erreur de reconstruction par rapport à quatre points. La différence médiane $d(t_i)$ entre les deux prédictions est de 3\,613,8 m à 30 minutes et de 42\,441,5 m à 60 minutes. Cette différence est un \emph{indicateur de sensibilité au choix de méthode}, pas une borne statistique de l'erreur. L'augmentation du pas à 60 minutes dégrade également les deux méthodes.
+
+Le maximum de 43,99 m pour huit points et 30 minutes est atteint près de la dernière borne, où la fenêtre polynomiale est asymétrique. Le tableau~\ref{tab:edges} distingue les deux premières et les deux dernières heures de la \emph{cohorte entière} ; les passages entre journées SP3 ne sont pas traités comme des bornes. Cette séparation a été calculée \emph{après} la mesure et ne remplace pas les résultats principaux du tableau~\ref{tab:results}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Cohorte 2003 : diagnostic de bord, pas de 30 min et huit points ; toutes les erreurs sont en mètres.}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Zone temporelle & $N$ & Médiane & P95 & Maximum \\
+\midrule
+Moins de 2 h d'une borne & 21 & 8,55 & 43,63 & 43,99 \\
+Intérieur de la cohorte & 696 & 3,46 & 4,17 & 4,26 \\
+\bottomrule
+\end{tabular}
+\label{tab:edges}
+\end{table}
+
+Les 3\,576 erreurs élémentaires et 1\,788 différences entre méthodes sont publiées en CSV avec le code du benchmark. Les trois derniers points de chaque PRN au pas de 60 min, et le dernier point au pas de 30 min, ne sont pas encadrés par des points conservés : ils ont été exclus, pas prédits.
+
+\FloatBarrier
+
+\subsection{Reconstruction sur la grille native : 2025}
+Le protocole de retrait a été appliqué aux orbites finales IGS des 22--26 septembre 2025 (G14, G16 et G28, IGb20, 15 séries de 96 positions). Les cinq fichiers SP3c compressés, leurs URL et leurs deux empreintes SHA-256 sont conservés dans \path{benchmarks/manifests/recent-sp3-sources.json}. Les 3\,576 erreurs élémentaires sont publiées séparément. Le tableau suivant donne les mêmes statistiques que pour 2003, sans comparer directement des positions de satellites à vingt-deux ans d'écart.
+\begin{center}
+\small
+\captionof{table}{Cohorte 2025 (IGb20) : erreur 3D contre les positions SP3 retirées.}
+\label{tab:recent-results}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Pas & Points & $N$ & Médiane (m) & P95 (m) & Maximum (m)\\
+\midrule
+30 min & 4 & 717 & 3\,558,05 & 3\,957,96 & 6\,671,14\\
+30 min & 8 & 717 & 3,405 & 4,996 & 61,397\\
+60 min & 4 & 1\,071 & 41\,839,10 & 59\,440,44 & 97\,012,69\\
+60 min & 8 & 1\,071 & 586,77 & 1\,054,72 & 12\,151,75\\
+\bottomrule
+\end{tabular}
+\end{center}
+À 30 minutes et huit points, la médiane 2025 (3,405 m) reste proche de 2003 (3,471 m), mais P95 et maximum augmentent. Le maximum survient le 26 septembre à 23:15 GPS, près de la borne finale. Cette seconde cohorte éprouve le prototype ; elle ne valide ni la précision absolue des orbites ni les horaires d'éclipse.
+
+\subsection{Accord numérique avec Orekit}
+Une seconde implémentation permet de contrôler le calcul numérique. Pour chaque configuration, nous construisons dans Orekit 11.3.3 un SP3 qui contient \emph{uniquement les points conservés} : la position masquée ne peut donc pas participer à l'interpolation. La première prédiction Orekit utilise explicitement la même fenêtre de quatre ou huit points que Python et le filtre \texttt{USE\_P} (positions seules). La seconde utilise le propagateur SP3 natif d'Orekit sur ce SP3 filtré. Les instants sont identiques en temps GPS ; chaque cohorte reste dans son propre repère, sans différence IGS00--IGb20.
+
+Pour une cible masquée $t_i$, nous distinguons l'écart \emph{entre implémentations} et l'erreur \emph{contre la position SP3 retirée} :
+\begin{equation}
+\displaystyle
+d_{\mathrm{impl}}(t_i)=\bigl\|\widehat{\mathbf r}_{\mathrm{Python}}(t_i)
+-\widehat{\mathbf r}_{\mathrm{Orekit}}(t_i)\bigr\|_2,
+\qquad
+e_{\mathrm{SP3}}(t_i)=\bigl\|\widehat{\mathbf r}_{\mathrm{Orekit}}(t_i)
+-\mathbf r_{\mathrm{SP3}}(t_i)\bigr\|_2.
+\label{eq:orekit-errors}
+\end{equation}
+Un petit $d_{\mathrm{impl}}$ signifie que les deux calculs concordent ; il ne rend pas $e_{\mathrm{SP3}}$ petit. Le tableau~\ref{tab:orekit-check} le montre pour les huit configurations. Les $N$ cibles sont les mêmes pour Python et Orekit à pas fixé.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Accord Python--Orekit et erreur de reconstruction du propagateur Orekit. Le maximum de $d_{\mathrm{impl}}$ est en micromètres ; la médiane de $e_{\mathrm{SP3}}$ est en mètres.}
+\begin{tabular}{@{}lrrr rr@{}}
+\toprule
+Cohorte & Pas & Points & $N$ & Max. $d_{\mathrm{impl}}$ ($\mu$m) & Méd. $e_{\mathrm{SP3}}$ (m) \\
+\midrule
+2003 & 30 min & 4 & 717 & 0,872 & 3\,616,922 \\
+2003 & 30 min & 8 & 717 & 0,837 & 3,471 \\
+2003 & 60 min & 4 & 1\,071 & 0,871 & 42\,940,461 \\
+2003 & 60 min & 8 & 1\,071 & 0,814 & 591,913 \\
+2025 & 30 min & 4 & 717 & 0,871 & 3\,558,046 \\
+2025 & 30 min & 8 & 717 & 0,803 & 3,405 \\
+2025 & 60 min & 4 & 1\,071 & 0,868 & 41\,839,097 \\
+2025 & 60 min & 8 & 1\,071 & 0,845 & 586,772 \\
+\bottomrule
+\end{tabular}
+\label{tab:orekit-check}
+\end{table}
+La figure~\ref{fig:orekit-check} sépare volontairement les deux échelles : les écarts entre implémentations se lisent en $\mu$m, les erreurs de reconstruction en mètres. Les médianes de reconstruction Orekit retrouvent celles des tableaux~\ref{tab:results} et~\ref{tab:recent-results} à l'arrondi près.
+\begin{figure}[!htbp]
+\centering
+\textbf{Accord numérique : maximum Python--Orekit}\\[.2em]
+\begin{tikzpicture}
+\begin{axis}[
+    width=.94\linewidth,height=4.6cm,
+    xmin=.7,xmax=4.3,xtick={1,2,3,4},
+    xticklabels={30 min / 4,30 min / 8,60 min / 4,60 min / 8},
+    ylabel={Maximum de $d_{\mathrm{impl}}$ ($\mu$m)},
+    ymin=.78,ymax=.90,ytick={.80,.82,.84,.86,.88,.90},
+    grid=major,grid style={gray!22},
+    legend style={at={(.5,1.04)},anchor=south,legend columns=2,draw=none},
+    tick label style={font=\small},label style={font=\small},
+]
+\addplot+[thick,mark=*,mark size=3pt,blue!65!black] coordinates {(1,.872) (2,.837) (3,.871) (4,.814)};
+\addlegendentry{2003}
+\addplot+[thick,mark=square*,mark size=3pt,orange!80!black] coordinates {(1,.871) (2,.803) (3,.868) (4,.845)};
+\addlegendentry{2025}
+\end{axis}
+\end{tikzpicture}
+\par\medskip\textbf{Reconstruction : médiane Orekit contre SP3 retiré}\\[.2em]
+\begin{tikzpicture}
+\begin{axis}[
+    width=.94\linewidth,height=4.8cm,
+    xmin=.7,xmax=4.3,xtick={1,2,3,4},
+    xticklabels={30 min / 4,30 min / 8,60 min / 4,60 min / 8},
+    ylabel={Médiane de $e_{\mathrm{SP3}}$ (m)},
+    ymode=log,log basis y=10,ymin=2,ymax=100000,
+    ytick={3,10,100,1000,10000,100000},
+    yticklabels={3,10,100,1\,000,10\,000,100\,000},
+    grid=major,grid style={gray!22},
+    tick label style={font=\small},label style={font=\small},
+]
+\addplot+[thick,mark=*,mark size=3pt,blue!65!black] coordinates {(1,3616.922) (2,3.471) (3,42940.461) (4,591.913)};
+\addplot+[thick,mark=square*,mark size=3pt,orange!80!black] coordinates {(1,3558.046) (2,3.405) (3,41839.097) (4,586.772)};
+\end{axis}
+\end{tikzpicture}
+\caption{Huit configurations sur les cohortes 2003 (bleu) et 2025 (orange). En haut, l'axe vertical resserré montre l'accord numérique des implémentations ; les vecteurs Python publiés ont été arrondis à $10^{-6}$~m par composante. En bas, l'axe logarithmique révèle que cet accord n'efface pas les erreurs de reconstruction SP3, notamment avec quatre points ou un pas de 60 minutes. Chaque marque représente une statistique mesurée, non une interpolation entre configurations.}
+\label{fig:orekit-check}
+\end{figure}
+
+Sur l'ensemble des \textbf{7\,152 comparaisons}, le maximum de $d_{\mathrm{impl}}$ vaut 0,872~$\mu$m. Les CSV Python de départ arrondissent chaque composante de la prédiction à $10^{-6}$~m : ce résultat ne démontre pas une précision intrinsèque sous le micromètre. La prédiction Orekit à fenêtre fixée et celle du propagateur SP3 filtré sont indiscernables à la résolution de $10^{-9}$~m du CSV. Les deux implémentations évaluent le même modèle polynomial fondé sur les positions ; leur accord vérifie la cohérence du code et du choix des points, pas une orbite indépendante ni les heures d'éclipse.
+
+\FloatBarrier
+
+\subsection{Reconstruction hors grille avec ESA : 2025}
+Les tests précédents retirent des positions \emph{de la grille IGS} ; une frontière d'éclipse peut tomber entre deux de ces époques. Nous ajoutons donc les cinq orbites finales du centre d'analyse ESA à cinq minutes, du 22 au 26 septembre 2025, pour G14, G16 et G28~\cite{esaorbit}. Les fichiers SP3d, leurs empreintes et le protocole détaillé sont dans \path{benchmarks/manifests/esa-2025-5min-sources.json} et \path{docs/sp3-interepoch-validation-2025.md}. Nous conservons une époque ESA sur 3, 6 ou 12 (pas de 15, 30 ou 60 minutes), puis estimons les positions ESA masquées à $+5$ et $+10$ minutes de la grille IGS. Aucune cible au-delà du dernier point conservé n'est extrapolée.
+
+L'erreur de reconstruction est $e_{\mathrm{ESA}}(t)=1000\,\|\widehat{\mathbf r}_{\mathrm{ESA}}(t)-\mathbf r_{\mathrm{ESA}}(t)\|_2$ en mètres. Nous interpolons aussi les époques conservées du produit IGS aux mêmes instants et calculons $d_{\mathrm{IGS,ESA}}(t)=1000\,\|\widehat{\mathbf r}_{\mathrm{IGS}}(t)-\mathbf r_{\mathrm{ESA}}(t)\|_2$. Ce second nombre combine l'interpolation et les différences entre produits ; il n'est pas une erreur d'interpolation pure. Les en-têtes indiquent IGS20 pour ESA et IGb20 pour IGS. Les paramètres de transformation de datum annoncés par l'IGS sont nuls~\cite{igs20}, mais des écarts résiduels subsistent : sur 1\,440 époques natives communes, la médiane IGS--ESA vaut 0,0136 m, le P95 0,0280 m et le maximum 0,0486 m.
+
+\begin{center}
+\small
+\captionof{table}{Cohorte ESA 2025 : erreur de reconstruction 3D aux instants situés entre les époques IGS.}
+\label{tab:esa-offgrid}
+\begin{tabular}{rrrccc}
+\toprule
+Pas & Points & $N$ & Médiane ESA & P95 ESA & Maximum ESA\\
+\midrule
+15 min & 4 & 2\,874 & 196,832 m & 218,330 m & 448,694 m\\
+15 min & 8 & 2\,874 & 0,012 m & 0,018 m & 0,301 m\\
+30 min & 4 & 2\,868 & 2\,724,244 m & 3\,383,093 m & 7\,027,984 m\\
+30 min & 8 & 2\,868 & 2,352 m & 4,129 m & 74,178 m\\
+60 min & 4 & 2\,856 & 42\,220,448 m & 57\,357,774 m & 102\,709,414 m\\
+60 min & 8 & 2\,856 & 541,552 m & 953,318 m & 12\,444,241 m\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Discussion}
+\rubrique{Nombre de points}
+À 30 min, la médiane passe de 3\,616,9 à 3,471 m en 2003 et de 3\,558,0 à 3,405 m en 2025 lorsque la fenêtre passe de quatre à huit points : environ \textbf{1\,040 fois moins d'erreur} dans les deux cohortes. À 60 min, les facteurs sont d'environ 73 et 71. À pas fixé, les cibles comparées sont identiques ; ces résultats ne garantissent pas qu'une fenêtre de huit points convienne à toute orbite.
+
+\rubrique{Espacement}
+Avec huit points, la médiane passe de 3,471 à 591,913 m en 2003 et de 3,405 à 586,772 m en 2025 lorsque le pas double de 30 à 60 min (facteurs 171 et 172). Huit points ne compensent donc pas ici l'espacement accru. Les deux pas testent toutefois 717 et 1\,071 cibles différentes : ces rapports mesurent une sensibilité du protocole, pas un effet causal isolé.
+
+\rubrique{Cas extrêmes}
+Pour 30 min et huit points, les maxima de 43,99 m (2003) et 61,40 m (2025) valent environ 10 et 12 fois leurs P95. En 2003, le maximum intérieur n'est que 4,26 m après exclusion diagnostique des deux premières et dernières heures ; le pire cas 2025 est aussi proche de la borne finale. Les bords demandent donc une règle explicite, sans modifier les statistiques principales ni attribuer tous les écarts à cette seule cause.
+
+\rubrique{Deux cohortes et deux codes}
+Les médianes 30 min / huit points sont proches (3,471 et 3,405 m), mais le P95 2025 dépasse celui de 2003 de 18\,\% et son maximum de 40\,\%. La hiérarchie des configurations se répète, sans que cinq jours et trois PRN par cohorte suffisent à la généraliser. L'accord Python--Orekit écarte une divergence numérique visible entre ces deux calculs du même polynôme ; il ne valide ni la trajectoire physique ni les horaires d'éclipse.
+
+\rubrique{Configuration candidate}
+Le cas 30 min / huit points est le meilleur des quatre selon la médiane et le P95 des tests par retrait sur la grille native. Le contrôle hors grille favorise 15 min / huit points pour la trajectoire ESA ; la médiane IGS--ESA y vaut 0,019 m. ESA contribuant à la combinaison IGS, les deux produits ne sont pas statistiquement indépendants. Ces résultats ne garantissent pas la précision aux bornes ni celle des horaires d'éclipse.
+
+\section{Limites et perspectives}
+Les erreurs ci-dessus comparent l'interpolation aux points SP3 masqués, sur les époques IGS natives ou sur la grille ESA à cinq minutes. Elles ne mesurent ni l'incertitude physique des orbites, ni la précision horaire des éclipses. Le contrôle ESA caractérise une reconstruction hors grille de cette solution, sans donner l'erreur réelle de la solution IGS entre ses époques. Les résultats portent sur ce prototype cartésien ; ils ne valident pas encore un calcul d'événements. Les grandes erreurs près des bornes exigent une règle explicite de couverture avant ce calcul.
+
+\subsection{De l'écart de position au décalage temporel}
+Dans un modèle géométrique futur, une fonction scalaire signée $g(t,\mathbf r)$ pourrait représenter la marge par rapport à la surface de l'ombre terrestre : $g=0$ sur la frontière, avec une convention de signe à fixer de part et d'autre. Le Soleil, la Terre et leur orientation peuvent faire dépendre $g$ explicitement de $t$. Cette fonction n'est pas encore définie ni évaluée par le présent benchmark. Pour un instant nominal $t_*$, nous posons $g(t_*,\mathbf r(t_*))=0$.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.23\linewidth}p{.70\linewidth}@{}}
+\toprule
+Symbole & Sens et unité\\
+\midrule
+$t$, $t_*$ & Temps et instant de passage nominal ; les différences de temps sont en secondes, dans une même échelle temporelle continue.\\
+$\delta t$ & Instant perturbé moins instant nominal, en secondes : $\delta t<0$ signifie un passage avancé, $\delta t>0$ un passage retardé.\\
+$\mathbf r(t)$ & Position nominale du satellite dans un repère fixé, en mètres.\\
+$\dot{\mathbf r}(t_*)$ & Vitesse $\mathrm d\mathbf r/\mathrm dt$ dans ce même repère, en mètres par seconde.\\
+$\delta\mathbf r$ & Position perturbée moins position nominale, évaluée au même instant $t_*$ et dans le même repère, en mètres.\\
+$g(t,\mathbf r)$ & Marge géométrique signée ; son unité, notée $[g]$, dépend de la définition retenue (par exemple des mètres).\\
+$\partial_t g$ & Variation explicite de $g$ avec le temps, position $\mathbf r$ tenue fixe, en $[g]/\mathrm s$.\\
+$\nabla_{\!\mathbf r}g$ & Gradient spatial $(\partial_x g,\partial_y g,\partial_z g)$, en $[g]/\mathrm m$ ; son produit scalaire avec un déplacement donne une variation de $g$.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Pour une orbite perturbée $\widetilde{\mathbf r}(t)=\mathbf r(t)+\delta\mathbf r(t)$, le passage devient $t_*+\delta t$. La règle de chaîne et le développement de Taylor au premier ordre~\cite{implicit} donnent, toutes les dérivées étant évaluées en $(t_*,\mathbf r(t_*))$,
+\begin{equation}
+\begin{aligned}
+0&=g\bigl(t_*+\delta t,\widetilde{\mathbf r}(t_*+\delta t)\bigr)\\
+ &\simeq \underbrace{g(t_*,\mathbf r(t_*))}_{=0}
+ +\bigl(\partial_t g+\nabla_{\!\mathbf r}g\cdot\dot{\mathbf r}\bigr)\,\delta t
+ +\nabla_{\!\mathbf r}g\cdot\delta\mathbf r.
+\end{aligned}
+\label{eq:timing-linearization}
+\end{equation}
+En isolant le décalage temporel, nous obtenons
+\begin{equation}
+\delta t\simeq-
+\dfrac{\nabla_{\!\mathbf r}g\cdot\delta\mathbf r}
+{\partial_t g+\nabla_{\!\mathbf r}g\cdot\dot{\mathbf r}}.
+\label{eq:timing}
+\end{equation}
+Le numérateur est la variation de la marge géométrique due à l'erreur de position, en $[g]$. Le dénominateur est la dérivée totale $\frac{\mathrm d}{\mathrm dt}g(t,\mathbf r(t))$, donc la vitesse signée de traversée de la frontière, en $[g]/\mathrm s$ ; leur rapport est en secondes. La formule suppose $g$ et l'orbite dérivables, une petite perturbation et une \emph{traversée simple} (dénominateur non nul). Près d'une tangence, le dénominateur peut devenir très petit et l'approximation instable. Ni cette sensibilité ni $\delta\mathbf r$ aux instants d'éclipse n'ont encore été mesurés : l'équation~\eqref{eq:timing} n'est pas une précision horaire issue du benchmark.
+
+Le retrait alterné teste des instants appartenant à la grille IGS de 15 minutes ; le contrôle ESA étend l'observation à deux phases entre ces instants, sans créer une vérité physique indépendante. Les coordonnées sont interpolées dans le repère terrestre propre à chaque produit (IGS00, IGb20 ou IGS20) ; un traitement dans un repère inertiel ou une méthode utilisant les vitesses peut donner un autre résultat. Le degré sept est meilleur \emph{dans ces expériences}, sans preuve qu'il soit optimal pour d'autres satellites, pas ou fenêtres. La différence avec le degré trois n'est donc pas une incertitude calibrée.
+
+La comparaison avec Orekit contrôle l'implémentation. Un contrôle géométrique complémentaire a été réalisé sur GPS~G16, du 22 au 24 septembre 2003. Les huit contacts physiques d'ombre totale calculés par le service et par CSPICE présentent un écart maximal de $0{,}000453085\,\mathrm{s}$. Les deux calculs utilisent toutefois une trajectoire satellite issue d'Orekit : ce pilote contrôle la recherche des contacts sur ce cas, mais ne mesure pas l'erreur des horaires face à une orbite indépendante du TLE. Le protocole et les résultats détaillés figurent dans \path{docs/spice-shadow-pilot.md}. La prochaine étape est de calculer et d'apparier les événements sur une orbite IGS SP3 interpolée, y compris les fenêtres tronquées et sans événement.
+
+\section{Conclusion}
+Sur les deux cohortes IGS, l'interpolation locale à huit points et à pas de 30 minutes présente une erreur médiane de reconstruction voisine de 3,4 m aux positions retirées ; la grille ESA à cinq minutes indique une erreur médiane de 0,012 m pour le protocole distinct à pas de 15 minutes. La vérification avec Orekit confirme l'accord numérique des implémentations à fenêtre identique. Les maxima et le diagnostic des bornes montrent cependant que la médiane seule ne suffit pas pour choisir une politique de couverture. Le pilote SPICE contrôle la géométrie sur G16 à trajectoire Orekit identique. La prochaine étape scientifique consiste à apparier les événements sur l'orbite IGS interpolée et à mesurer les écarts d'entrée et de sortie d'éclipse.
+
+\section*{Disponibilité des données et du code}
+Le code, les manifestes de provenance, les empreintes des fichiers SP3 et les résultats détaillés sont disponibles dans le \href{https://github.com/MdialloC19/satellite-eclipse-calculator}{dépôt du projet}. L'annexe~\ref{sec:reproduction} donne les commandes de reproduction ; les données tierces restent soumises aux conditions de leurs producteurs.
+
+\begin{thebibliography}{9}\small\raggedright
+\bibitem{sp3} P. R. Spofford et B. W. Remondi, \emph{The National Geodetic Survey Standard GPS Format SP3}, NOAA/NGS, spécification SP3-a. \href{https://files.igs.org/pub/data/format/sp3_docu.txt}{Spécification}.
+\bibitem{gpsclock} National Institute of Standards and Technology, \emph{How is UTC(NIST) related to Coordinated Universal Time, GPS time and Zulu time?} \href{https://www.nist.gov/pml/time-and-frequency-division/how-utcnist-related-coordinated-universal-time-utc-international}{NIST}.
+\bibitem{igs} International GNSS Service, \emph{IGS Products: Final Orbits}. \href{https://igs.org/products/}{IGS}.
+\bibitem{igsframes} IGS Analysis Center Coordinator, \emph{Chronology of IGS Reference Frame Usage}, entrée IGS00 (semaines GPS 1143--1252). \href{https://www.acc.igs.org/igs-frames.html}{IGS ACC}.
+\bibitem{esaorbit} European Space Agency, \emph{GNSS Products}, semaine GPS 2385, orbites finales ESA à cinq minutes. \href{https://navigation-office.esa.int/products/gnss-products/2385/}{Archive ESA}.
+\bibitem{igs20} IGS, \emph{IGSMAIL 8543: Switch to IGb20 for IGS products}, paramètres de transformation IGS20--IGb20. \href{https://lists.igs.org/pipermail/igsmail/2024/008539.html}{IGSMAIL}.
+\bibitem{implicit} MIT OpenCourseWare, \emph{18.022 Calculus of Several Variables, Lecture 13: Implicit functions}, théorème des fonctions implicites et règle de chaîne. \href{https://ocw.mit.edu/courses/18-022-calculus-of-several-variables-fall-2010/fb3c22098254bbc34ed6940e60e8748a_MIT18_022F10_l_13.pdf}{Notes MIT}.
+\bibitem{berrut} J.-P. Berrut et L. N. Trefethen, « Barycentric Lagrange Interpolation », \emph{SIAM Review}, 46(3), 501--517, 2004. \href{https://doi.org/10.1137/S0036144502417715}{doi:10.1137/S0036144502417715}.
+\bibitem{sgp4} CelesTrak, \emph{SGP4 Software Tutorial}, description de la propagation des données TLE avec SGP4. \href{https://celestrak.org/software/tutorials/sgp4.php}{CelesTrak}.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\begingroup\small
+\setlength{\parskip}{2pt}
+\section{Repères de calcul et lecture critique}
+Cette annexe précise les identités mathématiques et les conventions de lecture utilisées dans le corps du texte. Une identité vérifiée aux points conservés ne constitue pas, à elle seule, une mesure de précision aux points masqués.
+
+\subsection{Propriété aux nœuds conservés}
+En posant
+\begin{equation}
+\ell_j(u)=\displaystyle\prod_{\substack{k=1\\k\ne j}}^{n}
+  \dfrac{u-u_k}{u_j-u_k},
+\qquad \ell_j(u_m)=\delta_{jm},
+\end{equation}
+où $\delta_{jm}$ vaut 1 si $j=m$ et 0 sinon, le polynôme $\sum_j\mathbf r_j\ell_j(u)$ retrouve exactement chaque position \emph{conservée} $\mathbf r_m$. Cela vérifie la propriété d'interpolation, mais ne mesure pas sa capacité à reconstruire une position retirée : seule l'erreur $e_n(t_i)$ sur cette position peut le faire.
+
+\subsection{Convention du quantile empirique}
+Après avoir trié les erreurs observées par ordre croissant, la convention de l'équation~\eqref{eq:quantile} prend, pour $N=717$ cibles au pas de 30 min, la valeur de rang
+\begin{equation}
+\bigl\lceil 0{,}95\times717\bigr\rceil=682.
+\end{equation}
+Pour huit points, elle vaut $4{,}22$ m. Le maximum atteint pourtant $43{,}99$ m : un P95 faible ne garantit pas une petite erreur pour chaque cible. Les erreurs proches des bornes sont explicitement séparées au tableau~\ref{tab:edges} ; ce diagnostic postérieur ne change pas la cohorte ni le P95 publiés.
+
+\subsection{Sensibilité temporelle : exemple à une dimension}
+Supposons une position $x(t)$ et une frontière mobile $b(t)$, avec la marge $g(t,x)=x-b(t)$. Alors $\nabla_x g=1$, $\partial_t g=-\dot b$ et la formule~\eqref{eq:timing} devient
+\begin{equation}
+\delta t\simeq-\dfrac{\delta x}{\dot x-\dot b}.
+\end{equation}
+La différence $\dot x-\dot b$ est la vitesse relative entre la position et la frontière. Si elle est petite, un même écart $\delta x$ peut donner un grand décalage temporel. Cet exemple explique le mécanisme mathématique ; il n'est pas le modèle d'ombre du calculateur.
+
+
+\section{Code, données et reproduction}\label{sec:reproduction}
+
+\subsection{Traçabilité des données et du code}
+Le \href{https://github.com/MdialloC19/satellite-eclipse-calculator}{dépôt GitHub du calculateur} contient le code et les résultats. Les principaux fichiers sont :
+\begin{itemize}[nosep]
+\item Dans \path{benchmarks/scripts/}, \path{validate_sp3_interpolation.py} et \path{validate_recent_sp3_interpolation.py} auditent les sources, masquent des points et mesurent leur reconstruction. \path{validate_interepoch_sp3_interpolation.py} réalise le contrôle ESA hors grille.
+\item Les manifestes \path{benchmarks/manifests/} conservent les URL et SHA-256 ; \path{benchmarks/fixtures/} contient les entrées, \path{benchmarks/results/} les CSV et résumés. \path{test_sp3_interpolation.py} teste le prototype.
+\item Dans \path{src/test/java/com/satellite/eclipse/benchmark/}, \path{Sp3InterpolationOrekitBenchmarkTest.java} contrôle le calcul contre Orekit ; \path{benchmarks/scripts/summarize_sp3_orekit_comparison.py} vérifie son CSV. Le service d'éclipses Java est distinct de ce prototype Python.
+\end{itemize}
+\subsection{Commandes de vérification}
+Depuis la racine du dépôt, rejouer les contrôles dans cet ordre :
+\begin{verbatim}
+python3 benchmarks/scripts/validate_sp3_interpolation.py --check
+python3 benchmarks/scripts/validate_recent_sp3_interpolation.py --check
+python3 -m unittest discover -s benchmarks/scripts \
+  -p test_sp3_interpolation.py
+./mvnw -B -ntp -Dtest=Sp3InterpolationOrekitBenchmarkTest test
+python3 benchmarks/scripts/summarize_sp3_orekit_comparison.py --check
+python3 benchmarks/scripts/validate_interepoch_sp3_interpolation.py --check
+\end{verbatim}
+\subsection{Ce que ces contrôles établissent}
+Les deux premières commandes contrôlent les cohortes IGS ; la troisième teste le prototype, les deux suivantes vérifient l'accord avec Orekit, et la dernière contrôle les positions ESA. Les détails et limites figurent dans \path{docs/sp3-orekit-interpolation-comparison.md} et \path{docs/sp3-interepoch-validation-2025.md}.
+
+
+\endgroup
+\end{document}

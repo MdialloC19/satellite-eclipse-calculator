@@ -1,0 +1,50 @@
+{
+  "product": "ESA final GNSS orbit, 5-minute SP3d",
+  "role": "External high-cadence analysis-centre orbit; not absolute truth or statistically independent of the IGS combination",
+  "archive": "https://navigation-office.esa.int/products/gnss-products/2385/",
+  "gps_week": 2385,
+  "time_system": "GPS",
+  "frame_header": "IGS20",
+  "epoch_interval_s": 300,
+  "epochs_per_file": 289,
+  "retained_epochs_per_day": 288,
+  "prns": ["G14", "G16", "G28"],
+  "dates_gps": ["2025-09-22", "2025-09-23", "2025-09-24", "2025-09-25", "2025-09-26"],
+  "sources": [
+    {
+      "gps_date": "2025-09-22",
+      "file": "ESA0OPSFIN_20252650000_01D_05M_ORB.SP3.gz",
+      "url": "https://navigation-office.esa.int/products/gnss-products/2385/ESA0OPSFIN_20252650000_01D_05M_ORB.SP3.gz",
+      "compressed_sha256": "e947efd56093141a6310568416d82bbb909c9204c69a1ae26eef14c072576a3e",
+      "plaintext_sha256": "27d288e0cbee203dee45f9fb3a6f4dc612569508c57f4b0c0e5b977224255167"
+    },
+    {
+      "gps_date": "2025-09-23",
+      "file": "ESA0OPSFIN_20252660000_01D_05M_ORB.SP3.gz",
+      "url": "https://navigation-office.esa.int/products/gnss-products/2385/ESA0OPSFIN_20252660000_01D_05M_ORB.SP3.gz",
+      "compressed_sha256": "7806732292b4cbeb0c7efb7b16ecd1446bea3ea7300ddb45ef6f950ffb5a6942",
+      "plaintext_sha256": "0e0971bd1ec2db5ea3a5647fc0d956c72e3a6937b4e9e7476820b6420b63e9c0"
+    },
+    {
+      "gps_date": "2025-09-24",
+      "file": "ESA0OPSFIN_20252670000_01D_05M_ORB.SP3.gz",
+      "url": "https://navigation-office.esa.int/products/gnss-products/2385/ESA0OPSFIN_20252670000_01D_05M_ORB.SP3.gz",
+      "compressed_sha256": "32f202bd4b6975cb7bc134b03451fcbf954daa658729c6121dc7f9c865f7efac",
+      "plaintext_sha256": "d7ac0a0f8c3aa199e407b18677580d4aeda86b4a8824055572d0f925a231ac12"
+    },
+    {
+      "gps_date": "2025-09-25",
+      "file": "ESA0OPSFIN_20252680000_01D_05M_ORB.SP3.gz",
+      "url": "https://navigation-office.esa.int/products/gnss-products/2385/ESA0OPSFIN_20252680000_01D_05M_ORB.SP3.gz",
+      "compressed_sha256": "8ed74f7e8a6d2ae231583fc80412e39c1100e68c9afb49ae297e8b080cdda583",
+      "plaintext_sha256": "1b54746f1031bd8a99026ffb8b0b6fff3542684bffaa42a8381cafc11f2b37a4"
+    },
+    {
+      "gps_date": "2025-09-26",
+      "file": "ESA0OPSFIN_20252690000_01D_05M_ORB.SP3.gz",
+      "url": "https://navigation-office.esa.int/products/gnss-products/2385/ESA0OPSFIN_20252690000_01D_05M_ORB.SP3.gz",
+      "compressed_sha256": "5bca245a3db6eea96ac251d4d02621b0bc27b305a46470fd47171ab46b74e840",
+      "plaintext_sha256": "39a203a518b0678a95091e17dbd876f16327e8ee1e13fb070ddb3451fc4b5f7f"
+    }
+  ]
+}

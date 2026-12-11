@@ -116,6 +116,8 @@ The validation date is a startup probe and must be covered by the selected datas
 
 ## Scientific validation
 
+The [benchmark directory](benchmarks/README.md) describes the inputs, manifests, scripts, and published results.
+
 A comparison with [Vallado's implementation through `python-sgp4` 2.27](https://github.com/brandon-rhodes/python-sgp4) covers **75 TEME states** from 15 historical TLEs, at −12, −6, 0, +6 and +12 hours from each epoch. The maximum Orekit–Vallado difference is **0.000010578 m** in position and **0.000000001542 m/s** in velocity. This checks numerical agreement between SGP4/SDP4 implementations; **it does not measure real orbit or eclipse timing accuracy**. The [independent vectors](benchmarks/results/sgp4-teme-reference.csv), [per-case differences](benchmarks/results/sgp4-orekit-comparison.csv), and [summary](benchmarks/results/sgp4-orekit-summary.json) are retained.
 
 ![Orekit versus Vallado propagation difference by time from TLE epoch](benchmarks/results/sgp4-orekit-offsets.svg)
@@ -124,7 +126,17 @@ The software test suite covers HTTP errors, TLE and date validation, data covera
 
 ![Daily median orbital position differences for three GPS satellites](benchmarks/results/orbit-cohort.svg)
 
-The [cohort CSV](benchmarks/results/orbit-cohort.csv), [per-satellite and per-day summary](benchmarks/results/orbit-cohort-summary.json), and [source manifest](benchmarks/orbit-cohort-sources.json) document all 15 cases. The original G14 case on 22 September remains illustrated below: **3.44 km median**, **7.65 km P95**, and **7.83 km maximum** across 96 positions.
+The [cohort CSV](benchmarks/results/orbit-cohort.csv), [per-satellite and per-day summary](benchmarks/results/orbit-cohort-summary.json), and [source manifest](benchmarks/manifests/orbit-cohort-sources.json) document all 15 cases. The original G14 case on 22 September remains illustrated below: **3.44 km median**, **7.65 km P95**, and **7.83 km maximum** across 96 positions.
+
+SP3 interpolation was also tested by withholding known positions: at a 30-minute retained interval, the 8-point method has a **3.47 m median**, **4.22 m P95**, and **43.99 m maximum** reconstruction error, with the maximum near a cohort boundary. This does not measure eclipse timing error. The [per-satellite and per-day results](benchmarks/results/sp3-interpolation-summary.json) and [four-configuration figure](benchmarks/results/sp3-interpolation.svg) show the method's limits.
+
+The protocol was also repeated on five days of **September 2025** IGS final orbits (G14, G16, G28; IGb20 frame). With a 30-minute retained interval and 8 points, the reconstruction error has a **3.405 m median**, **4.996 m P95**, and **61.397 m maximum**, the last near the cohort endpoint. The [recent benchmark report (French)](docs/sp3-interpolation-recent-2025.md), [source manifest](benchmarks/manifests/recent-sp3-sources.json), [detailed results](benchmarks/results/recent-sp3-interpolation-summary.json), and [figure](benchmarks/results/recent-sp3-interpolation.svg) are kept separate from the historical cohort. This still does not validate eclipse timing.
+
+An [interpolation check against Orekit 11.3.3 (French)](docs/sp3-orekit-interpolation-comparison.md) covers **7,152 withheld positions** from the 2003 and 2025 cohorts. Given the same retained points and interpolation window, the maximum Python–Orekit difference is **0.872 µm**; the published Python vectors are rounded to one micrometre per component. Orekit's SP3 propagator receives retained points only. This agreement checks the polynomial implementation, not absolute orbit or eclipse timing accuracy. The [individual differences](benchmarks/results/sp3-orekit-interpolation-comparison.csv) and [summary](benchmarks/results/sp3-orekit-interpolation-summary.json) are available.
+
+A [scientific note on the 2003 and 2025 cohorts (French)](docs/sp3-interpolation-study.pdf) and its [LaTeX source](docs/sp3-interpolation-study.tex) explain the equations, protocol, and limitations. An [off-grid validation report (French)](docs/sp3-interepoch-validation-2025.md) uses five-minute ESA orbits: with retained samples 15 minutes apart and eight interpolation points, the ESA reconstruction error is **0.012 m median** and **0.018 m P95** over 2,874 targets. This does not validate eclipse timing, which remains to be measured.
+
+![SP3 reconstruction error by interval and interpolation points](benchmarks/results/sp3-interpolation.svg)
 
 ![Measured TLE–IGS position difference over time](benchmarks/results/orbit-igs12371.svg)
 
@@ -132,18 +144,20 @@ The second curve shows how the 96 differences are distributed. A value of 95% at
 
 ![Cumulative distribution of measured position differences](benchmarks/results/orbit-igs12371-cdf.svg)
 
-The [scientific validation plan](docs/plan-validation-scientifique.md) specifies how to compare the same trajectory with NASA/JPL SPICE, then compare eclipse boundaries against precise orbits. **Independent entry/exit timing errors have not yet been measured.** The [reference manifest](benchmarks/reference-manifest.json), [pilot CSV](benchmarks/results/orbit-igs12371.csv), and its [summary](benchmarks/results/orbit-igs12371-summary.json) retain the first case.
+The [scientific validation plan](docs/plan-validation-scientifique.md) and [G16 SPICE pilot](docs/spice-shadow-pilot.md) present the geometry comparison using the same Orekit trajectory. **Entry and exit timing errors against an independent orbit have not yet been measured.** The [reference manifest](benchmarks/manifests/reference-manifest.json), [pilot CSV](benchmarks/results/orbit-igs12371.csv), and its [summary](benchmarks/results/orbit-igs12371-summary.json) retain the first case.
 
 Reproduce the comparisons from the repository root:
 
 ```bash
 ./mvnw -B -ntp -Dtest=Sgp4ImplementationBenchmarkTest test
-python3 benchmarks/summarize_sgp4_comparison.py
+python3 benchmarks/scripts/summarize_sgp4_comparison.py
 ./mvnw -B -ntp -Dtest=Sp3OrbitBenchmarkTest test
 cp target/benchmark-orbit-igs12371.csv benchmarks/results/orbit-igs12371.csv
-python3 benchmarks/plot_orbit_pilot.py
+python3 benchmarks/scripts/plot_orbit_pilot.py
 ./mvnw -B -ntp -Dtest=Sp3OrbitCohortBenchmarkTest test
-python3 benchmarks/summarize_orbit_cohort.py
+python3 benchmarks/scripts/summarize_orbit_cohort.py
+PYTHONDONTWRITEBYTECODE=1 python3 benchmarks/scripts/validate_sp3_interpolation.py --check
+PYTHONDONTWRITEBYTECODE=1 python3 benchmarks/scripts/validate_recent_sp3_interpolation.py --check
 ```
 
 ## Integration and project status
@@ -154,6 +168,6 @@ For startup failures, check the server log for the missing UTC, EOP, ITRF, or JP
 
 ## Contributing — help wanted
 
-We welcome help with [SP3 interpolation validation (#5)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/5) and [independent SPICE shadow-geometry validation (#6)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/6). The [eclipse-time comparison (#7)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/7) and [final statistical assessment (#8)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/8) follow those two foundations. Please comment on an issue before starting to coordinate scope. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, test commands, data requirements, and pull request guidance.
+The G16 pilot is complete; we welcome help with [extending the SPICE shadow-geometry reference (#6)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/6). The [eclipse-time comparison (#7)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/7) and [final statistical assessment (#8)](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/8) follow. Please comment on an issue before starting to coordinate scope. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, test commands, data requirements, and pull request guidance.
 
 Original project code and documentation are licensed under [Apache-2.0](LICENSE). Third-party scientific data have separate source terms and attribution; see [DATA_SOURCES.md](DATA_SOURCES.md).

@@ -8,8 +8,8 @@ import shutil
 import statistics
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-CONFIG = json.loads((ROOT / "benchmarks/orbit-cohort-sources.json").read_text())
+ROOT = Path(__file__).resolve().parents[2]
+CONFIG = json.loads((ROOT / "benchmarks/manifests/orbit-cohort-sources.json").read_text())
 SOURCE = ROOT / "target/benchmark-orbit-cohort.csv"
 RESULT = ROOT / "benchmarks/results/orbit-cohort.csv"
 SUMMARY = ROOT / "benchmarks/results/orbit-cohort-summary.json"
@@ -78,7 +78,7 @@ summary = {
              "first_sp3_epoch_utc": "2003-09-21T23:59:47Z",
              "check": "Orekit test asserts GPS midnight equals UTC 23:59:47 and all 15 SP3 first epochs match GPS midnight."},
     "selection_rule": CONFIG["selection_rule"],
-    "sources": {"manifest": "benchmarks/orbit-cohort-sources.json",
+    "sources": {"manifest": "benchmarks/manifests/orbit-cohort-sources.json",
                 "tle_cohort_sha256": sha256(ROOT / "benchmarks/fixtures/orbit-cohort-tles.tsv"),
                 "csv_sha256": sha256(RESULT)},
     "position_error": stats(rows),

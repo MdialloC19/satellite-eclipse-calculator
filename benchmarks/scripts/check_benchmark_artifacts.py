@@ -11,7 +11,7 @@ import math
 import statistics
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def require(condition, message):
@@ -123,12 +123,12 @@ for case in cases:
                       case["hash_section"], case["hash_key"], 1e-15)
     print(f"Verified {len(rows)} rows: {case['published'].name}")
 
-manifest = json.loads((ROOT / "benchmarks/orbit-cohort-sources.json").read_text())
+manifest = json.loads((ROOT / "benchmarks/manifests/orbit-cohort-sources.json").read_text())
 for item in manifest["sp3"]:
     fixture = ROOT / "benchmarks/fixtures" / item["file"]
     require(sha256(fixture) == item["plaintext_sha256"], f"SP3 checksum differs: {fixture}")
 
-reference = json.loads((ROOT / "benchmarks/sgp4-reference.json").read_text())
+reference = json.loads((ROOT / "benchmarks/manifests/sgp4-reference.json").read_text())
 for path_key, hash_key in (("tle_fixture", "tle_fixture_sha256"),
                            ("reference_csv", "reference_csv_sha256")):
     fixture = ROOT / reference[path_key]
