@@ -15,7 +15,7 @@ The project uses Java 17 and the included Maven wrapper. From the repository roo
 
 ```bash
 ./mvnw -B -ntp verify
-python3 benchmarks/check_benchmark_artifacts.py
+python3 benchmarks/scripts/check_benchmark_artifacts.py
 ```
 
 The second command checks the published benchmark CSVs against files freshly produced under `target/`; run it after Maven verification. If you change a fixture or benchmark, include the reproducible generation command, input provenance, and before/after metrics in the pull request. Python scripts use the standard library unless a script explicitly documents an additional dependency.

@@ -9,7 +9,7 @@ Ce protocole définit un essai **numérique de géométrie à trajectoire commun
 - Éphémérides SPICE : segments SPK type 9, degré 7, issus des mêmes états à des pas de 60, 30 et 15 s. Le test d'interpolation compare leurs positions aux états de la grille de 5 s non utilisés comme nœuds SPK.
 - Recherche d'ombre : CSPICE `GFOCLT`, occultation `FULL`, Terre devant Soleil, observateur = satellite, correction de lumière `NONE`. Terre = ellipsoïde WGS84 ; Soleil = sphère de rayon 695 500 km. Repères inertiels GCRF côté Orekit et J2000 côté SPICE ; repères terrestres ITRF/IERS 2010 avec EOP simplifiés côté Orekit et ITRF93 côté SPICE. Mesurer le désaccord des repères terrestres et le conserver comme limite du pilote.
 - Temps : noyau des secondes intercalaires fixé, conversion UTC ↔ ET contrôlée. Comparer les contacts comme instants et non comme chaînes de caractères.
-- Noyaux : versions, URL, taille et SHA-256 dans le [manifeste](../benchmarks/spice-kernels-2003.json). Le script doit rejeter les fichiers dont la taille ou l'empreinte diffère.
+- Noyaux : versions, URL, taille et SHA-256 dans le [manifeste](../benchmarks/manifests/spice-kernels-2003.json). Le script doit rejeter les fichiers dont la taille ou l'empreinte diffère.
 
 ## Comparaisons
 

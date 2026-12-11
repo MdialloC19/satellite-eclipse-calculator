@@ -116,6 +116,8 @@ La date de validation est un contrôle au démarrage et doit être couverte par 
 
 ## Validation scientifique
 
+Le [répertoire des benchmarks](benchmarks/README.md) décrit les entrées, les manifestes, les scripts et les résultats.
+
 Une comparaison avec l'implémentation [Vallado via `python-sgp4` 2.27](https://github.com/brandon-rhodes/python-sgp4) couvre **75 états TEME** provenant de 15 TLE historiques, à −12, −6, 0, +6 et +12 h de chaque époque. L'écart maximal Orekit–Vallado est **0,000010578 m** en position et **0,000000001542 m/s** en vitesse. Cela vérifie la cohérence numérique de la propagation SGP4/SDP4 ; **cela ne mesure pas la précision de l'orbite réelle ni des heures d'éclipse**. Les [vecteurs indépendants](benchmarks/results/sgp4-teme-reference.csv), les [écarts](benchmarks/results/sgp4-orekit-comparison.csv) et le [résumé](benchmarks/results/sgp4-orekit-summary.json) sont conservés.
 
 ![Écart entre les propagations Orekit et Vallado selon l'âge du TLE](benchmarks/results/sgp4-orekit-offsets.svg)
@@ -124,7 +126,7 @@ La suite logicielle couvre les erreurs HTTP, la validation des TLE et des dates,
 
 ![Médiane quotidienne des écarts orbitaux de trois satellites GPS](benchmarks/results/orbit-cohort.svg)
 
-Le [CSV de cohorte](benchmarks/results/orbit-cohort.csv), son [résumé par satellite et journée](benchmarks/results/orbit-cohort-summary.json) et le [manifeste des sources](benchmarks/orbit-cohort-sources.json) permettent d'examiner les 15 cas. Le premier cas G14 du 22 septembre reste illustré ci-dessous : **3,44 km en médiane**, **7,65 km au P95** et **7,83 km au maximum** sur 96 positions.
+Le [CSV de cohorte](benchmarks/results/orbit-cohort.csv), son [résumé par satellite et journée](benchmarks/results/orbit-cohort-summary.json) et le [manifeste des sources](benchmarks/manifests/orbit-cohort-sources.json) permettent d'examiner les 15 cas. Le premier cas G14 du 22 septembre reste illustré ci-dessous : **3,44 km en médiane**, **7,65 km au P95** et **7,83 km au maximum** sur 96 positions.
 
 ![Écart de position TLE–IGS mesuré au fil du temps](benchmarks/results/orbit-igs12371.svg)
 
@@ -132,18 +134,18 @@ La deuxième courbe montre la répartition des 96 écarts. Une proportion de 95 
 
 ![Répartition cumulative des écarts de position mesurés](benchmarks/results/orbit-igs12371-cdf.svg)
 
-Le [plan de validation scientifique](docs/plan-validation-scientifique.md) prévoit une comparaison à trajectoire identique avec NASA/JPL SPICE, puis la comparaison des bornes d’éclipse avec des orbites précises. **Les erreurs d’horaires d’entrée et de sortie n’ont pas encore été mesurées indépendamment.** Le [manifeste de référence](benchmarks/reference-manifest.json), le [CSV pilote](benchmarks/results/orbit-igs12371.csv) et son [résumé](benchmarks/results/orbit-igs12371-summary.json) conservent le premier cas.
+Le [plan de validation scientifique](docs/plan-validation-scientifique.md) prévoit une comparaison à trajectoire identique avec NASA/JPL SPICE, puis la comparaison des bornes d’éclipse avec des orbites précises. **Les erreurs d’horaires d’entrée et de sortie n’ont pas encore été mesurées indépendamment.** Le [manifeste de référence](benchmarks/manifests/reference-manifest.json), le [CSV pilote](benchmarks/results/orbit-igs12371.csv) et son [résumé](benchmarks/results/orbit-igs12371-summary.json) conservent le premier cas.
 
 Pour reproduire les comparaisons depuis la racine du dépôt :
 
 ```bash
 ./mvnw -B -ntp -Dtest=Sgp4ImplementationBenchmarkTest test
-python3 benchmarks/summarize_sgp4_comparison.py
+python3 benchmarks/scripts/summarize_sgp4_comparison.py
 ./mvnw -B -ntp -Dtest=Sp3OrbitBenchmarkTest test
 cp target/benchmark-orbit-igs12371.csv benchmarks/results/orbit-igs12371.csv
-python3 benchmarks/plot_orbit_pilot.py
+python3 benchmarks/scripts/plot_orbit_pilot.py
 ./mvnw -B -ntp -Dtest=Sp3OrbitCohortBenchmarkTest test
-python3 benchmarks/summarize_orbit_cohort.py
+python3 benchmarks/scripts/summarize_orbit_cohort.py
 ```
 
 ## Intégration et état du projet

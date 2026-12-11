@@ -15,8 +15,8 @@ Le [protocole](spice-shadow-protocol.md) est conservé dans un commit distinct d
 | `stepInSeconds` du service | Régler un rappel périodique du propagateur. Dans ce code, le rappel est vide : ce paramètre ne règle pas la précision de la recherche d'événements d'`EclipseDetector`. |
 | [`scanFixedCohortForFullEclipses`](../src/test/java/com/satellite/eclipse/benchmark/SpiceReferenceExportTest.java) | Choisir un cas qui contient réellement de l'ombre totale. Ce balayage grossier ne sert pas de référence temporelle. |
 | `exportHistoricalGeometryInputs` dans le même test | Exporter les **mêmes** états satellite/Soleil et orientations terrestres utilisés pour la comparaison ; exporter séparément contacts bruts Orekit et sorties du service. Cela permet d'attribuer un écart au détecteur ou à la mise en forme des résultats. |
-| [Manifeste des noyaux](../benchmarks/spice-kernels-2003.json) et `load_kernels` | Figer logiciel, données temporelles, orientation terrestre et éphémérides ; rejeter une entrée modifiée. Le noyau DE440s sert au test secondaire du Soleil. |
-| `read_states` et `write_spk` du [comparateur CSPICE](../benchmarks/compare_spice_shadow.py) | Convertir les états Orekit en temps SPICE et en SPK. Le SPK transporte ici la trajectoire Orekit : il n'est pas une orbite indépendante. |
+| [Manifeste des noyaux](../benchmarks/manifests/spice-kernels-2003.json) et `load_kernels` | Figer logiciel, données temporelles, orientation terrestre et éphémérides ; rejeter une entrée modifiée. Le noyau DE440s sert au test secondaire du Soleil. |
+| `read_states` et `write_spk` du [comparateur CSPICE](../benchmarks/scripts/compare_spice_shadow.py) | Convertir les états Orekit en temps SPICE et en SPK. Le SPK transporte ici la trajectoire Orekit : il n'est pas une orbite indépendante. |
 | `position_error` | Vérifier que l'interpolation du SPK ne déplace pas les positions entre les états exportés. |
 | `earth_orientation_error` et `solar_ephemeris_difference` | Quantifier séparément les différences de repère terrestre et de source solaire, qui peuvent déplacer une frontière d'ombre. |
 | `search_events` avec `GFOCLT FULL` | Faire chercher par CSPICE les contacts d'ombre totale à partir de la Terre, du Soleil et du satellite. C'est l'autre calcul géométrique comparé à Orekit. |
@@ -32,7 +32,7 @@ Le [protocole](spice-shadow-protocol.md) est conservé dans un commit distinct d
 
 Le TLE du satellite GPS G16, NORAD 27663, du 22 septembre 2003 provient de la [cohorte figée](../benchmarks/fixtures/orbit-cohort-tles.tsv). La fenêtre est du 22 septembre 2003 à 00:00 UTC au 24 septembre 2003 à 00:00 UTC. Le [test Java](../src/test/java/com/satellite/eclipse/benchmark/SpiceReferenceExportTest.java) exporte 34 561 états du satellite et du Soleil calculés par Orekit en GCRF, à 5 s d'intervalle. Il exporte aussi les événements bruts du détecteur Orekit et les périodes réellement retournées par `EclipseCalculatorService` à la milliseconde.
 
-Le [script Python](../benchmarks/compare_spice_shadow.py) construit des SPK de type 9, degré 7, avec les mêmes états échantillonnés à 60, 30 et 15 s. Pour chaque SPK, SPICE cherche les occultations `GFOCLT FULL` : Terre devant Soleil, observateur = satellite, correction de lumière = `NONE`, Terre ellipsoïdale WGS84, rayon solaire de 695 500 km. Le Soleil et l'orbite sont donc **les entrées Orekit communes aux deux moteurs** ; l'opération indépendante testée est la recherche géométrique des frontières d'ombre. `ITRF93` dans SPICE est comparé à `ITRF/IERS_2010/simpleEOP` dans le service ; leur différence est mesurée, et ces repères ne sont pas déclarés rigoureusement identiques.
+Le [script Python](../benchmarks/scripts/compare_spice_shadow.py) construit des SPK de type 9, degré 7, avec les mêmes états échantillonnés à 60, 30 et 15 s. Pour chaque SPK, SPICE cherche les occultations `GFOCLT FULL` : Terre devant Soleil, observateur = satellite, correction de lumière = `NONE`, Terre ellipsoïdale WGS84, rayon solaire de 695 500 km. Le Soleil et l'orbite sont donc **les entrées Orekit communes aux deux moteurs** ; l'opération indépendante testée est la recherche géométrique des frontières d'ombre. `ITRF93` dans SPICE est comparé à `ITRF/IERS_2010/simpleEOP` dans le service ; leur différence est mesurée, et ces repères ne sont pas déclarés rigoureusement identiques.
 
 Le script répète le pas de recherche SPICE à 60, 30, 15 et 7,5 s sur le SPK à 15 s. Une seconde passe conserve le satellite Orekit et remplace uniquement le Soleil par le noyau planétaire NAIF `de440s.bsp`. Les quatre sous-fenêtres vérifient explicitement : zéro éclipse ; trois éclipses complètes ; une entrée déjà active au début ; une sortie après la fin. Les bornes tronquées sont exclues des comparaisons d'instants physiques.
 
@@ -64,10 +64,10 @@ python3 -m venv .venv
 .venv/bin/python -m pip install 'spiceypy==8.4.0' 'numpy==2.5.5'
 ```
 
-Télécharger dans `target/spice-kernels/` les quatre fichiers et URL indiqués dans le [manifeste](../benchmarks/spice-kernels-2003.json), puis lancer :
+Télécharger dans `target/spice-kernels/` les quatre fichiers et URL indiqués dans le [manifeste](../benchmarks/manifests/spice-kernels-2003.json), puis lancer :
 
 ```sh
-.venv/bin/python benchmarks/compare_spice_shadow.py
+.venv/bin/python benchmarks/scripts/compare_spice_shadow.py
 ```
 
 Le script vérifie taille et SHA-256 de chaque noyau, l'empreinte du TLE et les versions Python. Il écrit le résultat JSON versionné avec les empreintes des CSV d'entrée. Les gros noyaux et les états intermédiaires restent dans `target/`. Les versions utilisées sont Orekit 11.3.3, CSPICE N0067 via SpiceyPy 8.4.0 et NumPy 2.5.5. Les références du calcul géométrique sont la [documentation NAIF de GFOCLT](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/cspice/gfoclt_c.html) et la [documentation SPK type 9](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/cspice/spkw09_c.html).

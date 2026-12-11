@@ -8,8 +8,8 @@ import shutil
 import statistics
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = json.loads((ROOT / "benchmarks/sgp4-reference.json").read_text())
+ROOT = Path(__file__).resolve().parents[2]
+MANIFEST = json.loads((ROOT / "benchmarks/manifests/sgp4-reference.json").read_text())
 SOURCE = ROOT / "target/benchmark-sgp4-teme.csv"
 RESULT = ROOT / "benchmarks/results/sgp4-orekit-comparison.csv"
 SUMMARY = ROOT / "benchmarks/results/sgp4-orekit-summary.json"
@@ -53,7 +53,7 @@ summary = {
     "frame": "TEME",
     "sample_design": "15 TLEs (3 satellites x 5 days), each at -12, -6, 0, +6 and +12 hours from its UTC epoch",
     "gravity_constants": "WGS72",
-    "source_manifest": "benchmarks/sgp4-reference.json",
+    "source_manifest": "benchmarks/manifests/sgp4-reference.json",
     "source_sha256": {"python_sgp4_reference_csv": MANIFEST["reference_csv_sha256"],
                       "comparison_csv": sha256(RESULT)},
     "numerical_agreement_guard": {"maximum_position_m_less_than": 0.1,

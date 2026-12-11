@@ -3,7 +3,7 @@
 The satellite SPK is built from Orekit states, so agreement tests event geometry,
 time conversion, interpolation and window handling, not TLE orbit accuracy.
 Run the Java export first. Kernel files live under target/ and are verified
-against benchmarks/spice-kernels-2003.json before they are loaded.
+against benchmarks/manifests/spice-kernels-2003.json before they are loaded.
 """
 
 import csv
@@ -17,9 +17,9 @@ import spiceypy as spice
 from spiceypy.utils.support_types import SPICEDOUBLE_CELL
 
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 TARGET = ROOT / "target"
-MANIFEST = ROOT / "benchmarks/spice-kernels-2003.json"
+MANIFEST = ROOT / "benchmarks/manifests/spice-kernels-2003.json"
 STATES = TARGET / "spice-reference-inputs-G16-2003-09-22-to-24.csv"
 OREKIT_EVENTS = TARGET / "spice-orekit-events-G16-2003-09-22-to-24.csv"
 SERVICE_EVENTS = TARGET / "spice-service-events-G16-2003-09-22-to-24.csv"

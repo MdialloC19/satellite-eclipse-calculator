@@ -12,8 +12,8 @@ from pathlib import Path
 import sgp4
 from sgp4.api import Satrec, WGS72, accelerated
 
-ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = json.loads((ROOT / "benchmarks/sgp4-reference.json").read_text())
+ROOT = Path(__file__).resolve().parents[2]
+MANIFEST = json.loads((ROOT / "benchmarks/manifests/sgp4-reference.json").read_text())
 TLES = ROOT / "benchmarks/fixtures/orbit-cohort-tles.tsv"
 OUTPUT = ROOT / "benchmarks/results/sgp4-teme-reference.csv"
 

@@ -13,11 +13,11 @@ Les sorties à comparer sont `entryTime`, `exitTime` et `durationMinutes`. Une f
 | Rôle | Source | État au 2 décembre |
 |---|---|---|
 | TLE historique | [Archive CelesTrak GPS BIIR-06](https://celestrak.org/norad/archives/legacy/gps2r-06.zip) | Archive de 68 267 octets récupérée ; SHA-256 `fdb39062c1772be63cd8890c11c6c5db5f9197b56e6b2a2c68dd5770662bc51`. Un TLE valide de l'objet NORAD 26605, époque `2003-09-22T12:36:19.352736Z`, est figé dans `benchmarks/fixtures/`. Les 2 102 paires de l'archive satisfont les sommes de contrôle TLE. |
-| Orbite précise | [Produits finaux IGS](https://igs.org/products/) et [accès aux archives](https://connect.igs.org/products-access/) | Cinq fichiers SP3a/IGS00 du 22 au 26 septembre 2003 ont été récupérés sur le [miroir Scripps](https://garner.ucsd.edu/pub/products/1237/). Chaque fichier a une cadence de 900 s et 96 positions pour chacun des PRN 14, 16 et 28. Les URL et empreintes des dix fichiers compressés et décompressés figurent dans le [manifeste de cohorte](../benchmarks/orbit-cohort-sources.json). Les écarts orbitaux sont mesurés ci-dessous ; les horaires d'éclipse ne le sont pas. |
-| Recherche indépendante d'éclipses | [NASA/JPL SPICE, Geometry Finder](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/gf.html) | `GFOCLT`, observateur = satellite, corps occultant = Terre, corps occulté = Soleil, mode `FULL` pour l'ombre totale. Les noyaux du pilote G16 sont figés dans le [manifeste](../benchmarks/spice-kernels-2003.json) ; l'extension à la cohorte reste à faire. |
+| Orbite précise | [Produits finaux IGS](https://igs.org/products/) et [accès aux archives](https://connect.igs.org/products-access/) | Cinq fichiers SP3a/IGS00 du 22 au 26 septembre 2003 ont été récupérés sur le [miroir Scripps](https://garner.ucsd.edu/pub/products/1237/). Chaque fichier a une cadence de 900 s et 96 positions pour chacun des PRN 14, 16 et 28. Les URL et empreintes des dix fichiers compressés et décompressés figurent dans le [manifeste de cohorte](../benchmarks/manifests/orbit-cohort-sources.json). Les écarts orbitaux sont mesurés ci-dessous ; les horaires d'éclipse ne le sont pas. |
+| Recherche indépendante d'éclipses | [NASA/JPL SPICE, Geometry Finder](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/gf.html) | `GFOCLT`, observateur = satellite, corps occultant = Terre, corps occulté = Soleil, mode `FULL` pour l'ombre totale. Les noyaux du pilote G16 sont figés dans le [manifeste](../benchmarks/manifests/spice-kernels-2003.json) ; l'extension à la cohorte reste à faire. |
 | Conversion TLE vers SPICE | [NASA/JPL MKSPK](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/ug/mkspk.html) | Le type SPK 10 accepte des TLE ; conversion à tester sur la même époque et le même identifiant. |
 
-Le [manifeste](../benchmarks/reference-manifest.json) contient la provenance et laisse la précision **des horaires d'éclipse** à `null`. Les données Orekit présentes dans le dépôt sont des **entrées du modèle** et ne sont pas une référence indépendante de résultat. Les catalogues d'éclipses solaires vus depuis le sol ne répondent pas à la question de l'ombre terrestre vue depuis un satellite.
+Le [manifeste](../benchmarks/manifests/reference-manifest.json) contient la provenance et laisse la précision **des horaires d'éclipse** à `null`. Les données Orekit présentes dans le dépôt sont des **entrées du modèle** et ne sont pas une référence indépendante de résultat. Les catalogues d'éclipses solaires vus depuis le sol ne répondent pas à la question de l'ombre terrestre vue depuis un satellite.
 
 ## Protocole préenregistré
 
@@ -41,11 +41,11 @@ Pour chaque TLE retenu, calculer position et vitesse à l'époque puis à `−12
 | Médiane | 0,000002709 m | 0,000000000395 m/s |
 | Maximum | 0,000010578 m | 0,000000001542 m/s |
 
-Les [75 vecteurs de référence](../benchmarks/results/sgp4-teme-reference.csv), les [écarts par cas](../benchmarks/results/sgp4-orekit-comparison.csv), le [résumé statistique](../benchmarks/results/sgp4-orekit-summary.json) et le [manifeste avec empreintes](../benchmarks/sgp4-reference.json) sont versionnés. Le test Maven relit les vecteurs figés sans installer Python et échoue au-delà de **0,1 m** en position ou **0,001 m/s** en vitesse ; ces bornes sont des garde-fous de cohérence numérique, pas des seuils de précision physique.
+Les [75 vecteurs de référence](../benchmarks/results/sgp4-teme-reference.csv), les [écarts par cas](../benchmarks/results/sgp4-orekit-comparison.csv), le [résumé statistique](../benchmarks/results/sgp4-orekit-summary.json) et le [manifeste avec empreintes](../benchmarks/manifests/sgp4-reference.json) sont versionnés. Le test Maven relit les vecteurs figés sans installer Python et échoue au-delà de **0,1 m** en position ou **0,001 m/s** en vitesse ; ces bornes sont des garde-fous de cohérence numérique, pas des seuils de précision physique.
 
 ![Écart numérique Orekit–Vallado selon les heures depuis l'époque du TLE](../benchmarks/results/sgp4-orekit-offsets.svg)
 
-Pour régénérer les vecteurs avec la version épinglée, créer un environnement Python isolé, installer `sgp4==2.27`, puis lancer `python benchmarks/generate_sgp4_reference.py`. Ensuite : `./mvnw -B -ntp -Dtest=Sgp4ImplementationBenchmarkTest test` et `python3 benchmarks/summarize_sgp4_comparison.py`. Le script vérifie la version et les empreintes des données. Cet accord très serré prouve que les deux **implémentations d'une même théorie** donnent presque les mêmes vecteurs pour ces 75 états. Il ne valide pas la trajectoire réelle ni les horaires d'éclipse ; les écarts avec IGS ci-dessous restent de l'ordre du kilomètre.
+Pour régénérer les vecteurs avec la version épinglée, créer un environnement Python isolé, installer `sgp4==2.27`, puis lancer `python benchmarks/scripts/generate_sgp4_reference.py`. Ensuite : `./mvnw -B -ntp -Dtest=Sgp4ImplementationBenchmarkTest test` et `python3 benchmarks/scripts/summarize_sgp4_comparison.py`. Le script vérifie la version et les empreintes des données. Cet accord très serré prouve que les deux **implémentations d'une même théorie** donnent presque les mêmes vecteurs pour ces 75 états. Il ne valide pas la trajectoire réelle ni les horaires d'éclipse ; les écarts avec IGS ci-dessous restent de l'ordre du kilomètre.
 
 ### Résultat pilote de la phase 1 — 22 septembre 2003
 
@@ -70,7 +70,7 @@ Les [96 écarts CSV](../benchmarks/results/orbit-igs12371.csv), le [résumé ave
 
 La courbe cumulative suivante montre la répartition des 96 écarts de position. Elle ne représente toujours pas des erreurs d’horaires d’éclipse.
 
-![Répartition cumulative des 96 écarts de position TLE–IGS](../benchmarks/results/orbit-igs12371-cdf.svg) Reproduction : `./mvnw -o -B -ntp -Dtest=Sp3OrbitBenchmarkTest test`, puis copier `target/benchmark-orbit-igs12371.csv` dans `benchmarks/results/orbit-igs12371.csv` et exécuter `python3 benchmarks/plot_orbit_pilot.py`. Ce résultat porte sur **un satellite et un jour** ; il mesure un écart orbital et ne donne aucun écart d'heure d'éclipse.
+![Répartition cumulative des 96 écarts de position TLE–IGS](../benchmarks/results/orbit-igs12371-cdf.svg) Reproduction : `./mvnw -o -B -ntp -Dtest=Sp3OrbitBenchmarkTest test`, puis copier `target/benchmark-orbit-igs12371.csv` dans `benchmarks/results/orbit-igs12371.csv` et exécuter `python3 benchmarks/scripts/plot_orbit_pilot.py`. Ce résultat porte sur **un satellite et un jour** ; il mesure un écart orbital et ne donne aucun écart d'heure d'éclipse.
 
 ### Étape orbitale étendue — 22 au 26 septembre 2003
 
@@ -100,10 +100,10 @@ Reproduction depuis la racine du dépôt :
 
 ```bash
 ./mvnw -B -ntp -Dtest=Sp3OrbitCohortBenchmarkTest test
-python3 benchmarks/summarize_orbit_cohort.py
+python3 benchmarks/scripts/summarize_orbit_cohort.py
 ```
 
-Pour régénérer les TLE choisis, télécharger les trois archives à l'URL et à l'empreinte du [manifeste](../benchmarks/orbit-cohort-sources.json) dans un même dossier, puis lancer `python3 benchmarks/select_orbit_cohort.py --archive-dir <dossier>`. Cette étape valide les sommes de contrôle TLE avant la sélection. **Aucune erreur d'entrée ou de sortie d'éclipse n'est déduite de ces écarts orbitaux.** Un pilote SPICE G16 est maintenant disponible ; les recherches sur toute la cohorte restent à faire.
+Pour régénérer les TLE choisis, télécharger les trois archives à l'URL et à l'empreinte du [manifeste](../benchmarks/manifests/orbit-cohort-sources.json) dans un même dossier, puis lancer `python3 benchmarks/scripts/select_orbit_cohort.py --archive-dir <dossier>`. Cette étape valide les sommes de contrôle TLE avant la sélection. **Aucune erreur d'entrée ou de sortie d'éclipse n'est déduite de ces écarts orbitaux.** Un pilote SPICE G16 est maintenant disponible ; les recherches sur toute la cohorte restent à faire.
 
 ### Phase 2 — Vérification géométrique à trajectoire identique
 
@@ -141,7 +141,7 @@ Produire les figures avec données tabulaires exportées en CSV : **(1)** chrono
 
 | Dates 2026 prévues | Travail | Effort prévu | Livrable vérifiable | État au 2 décembre |
 |---|---|---:|---|---|
-| 2–3 décembre | Figement du protocole, fixture TLE, accès IGS et correspondance PRN | 2 h | Manifeste, checksums, SP3 vérifié ou blocage documenté | **Validé** : [sources figées](../benchmarks/orbit-cohort-sources.json) et [protocole](#protocole-préenregistré). |
+| 2–3 décembre | Figement du protocole, fixture TLE, accès IGS et correspondance PRN | 2 h | Manifeste, checksums, SP3 vérifié ou blocage documenté | **Validé** : [sources figées](../benchmarks/manifests/orbit-cohort-sources.json) et [protocole](#protocole-préenregistré). |
 | 4–5 décembre | Comparateur d'orbites et conversions de repères/temps | 3 h | CSV d'écarts position/vitesse, contrôle d'unités | **Validé** : [comparaison TEME](../benchmarks/results/sgp4-orekit-summary.json) et [contrôles GPS/UTC](../benchmarks/results/orbit-cohort-summary.json). |
 | 7–8 décembre | Référence SPICE `FULL`, convergence numérique et cas tronqués | 3 h | Instants de référence et diagnostic de phase 2 | **Pilote G16 réalisé le 10 décembre** : [méthode et résultats](spice-shadow-pilot.md) ; extension à la cohorte à faire. |
 | 9–10 décembre | Comparaison SP3/TLE et cohorte multi-satellites | 3 h | Résultats bruts et appariement vérifiable | **Validé pour les positions** : [1 440 écarts](../benchmarks/results/orbit-cohort.csv). Appariement des éclipses à faire. |

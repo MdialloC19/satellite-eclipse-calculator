@@ -6,7 +6,7 @@ import math
 import statistics
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 CSV = ROOT / "benchmarks/results/orbit-igs12371.csv"
 SUMMARY = ROOT / "benchmarks/results/orbit-igs12371-summary.json"
 PLOT = ROOT / "benchmarks/results/orbit-igs12371.svg"
