@@ -1,6 +1,6 @@
 # Contributing to Satellite Eclipse Calculator
 
-Thank you for considering a contribution. The project needs help with its remaining scientific validation, especially [SP3 interpolation and its uncertainty](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/5) and an [independent SPICE shadow-geometry reference](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/6). The later [eclipse-time comparison](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/7) and [statistical report](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/8) depend on those results.
+Thank you for considering a contribution. The project needs help with its remaining scientific validation, especially an extension of the [G16 SPICE shadow-geometry pilot](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/6). The later [eclipse-time comparison](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/7) and [statistical report](https://github.com/MdialloC19/satellite-eclipse-calculator/issues/8) depend on that reference and the published SP3 interpolation benchmark.
 
 ## Before starting
 
@@ -16,9 +16,14 @@ The project uses Java 17 and the included Maven wrapper. From the repository roo
 ```bash
 ./mvnw -B -ntp verify
 python3 benchmarks/scripts/check_benchmark_artifacts.py
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s benchmarks/scripts -p 'test_sp3_interpolation.py'
+PYTHONDONTWRITEBYTECODE=1 python3 benchmarks/scripts/validate_sp3_interpolation.py --check
+PYTHONDONTWRITEBYTECODE=1 python3 benchmarks/scripts/validate_recent_sp3_interpolation.py --check
+PYTHONDONTWRITEBYTECODE=1 python3 benchmarks/scripts/summarize_sp3_orekit_comparison.py --check
+PYTHONDONTWRITEBYTECODE=1 python3 benchmarks/scripts/validate_interepoch_sp3_interpolation.py --check
 ```
 
-The second command checks the published benchmark CSVs against files freshly produced under `target/`; run it after Maven verification. If you change a fixture or benchmark, include the reproducible generation command, input provenance, and before/after metrics in the pull request. Python scripts use the standard library unless a script explicitly documents an additional dependency.
+The benchmark artifact command checks the published benchmark CSVs against files freshly produced under `target/`; run it after Maven verification. If you change a fixture or benchmark, include the reproducible generation command, input provenance, and before/after metrics in the pull request. Python scripts use the standard library unless a script explicitly documents an additional dependency.
 
 ## Scientific changes
 

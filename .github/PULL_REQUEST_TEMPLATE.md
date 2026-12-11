@@ -19,6 +19,14 @@ Commands run:
 - Reference method and comparison metrics:
 - Known limitations and unexplained differences:
 
+## AI assistance (optional)
+
+If you used AI, you may briefly describe its role and the checks you performed yourself. You can leave this section blank.
+
+- AI used (yes/no, optional):
+- Tasks assisted by AI:
+- Human verification (for example: reviewed the diff, ran tests, checked sources):
+
 ## Checklist
 
 - [ ] Tests or documented checks cover the change

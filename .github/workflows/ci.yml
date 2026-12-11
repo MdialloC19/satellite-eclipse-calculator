@@ -25,3 +25,8 @@ jobs:
           done
       - run: ./mvnw -B -ntp verify
       - run: python3 benchmarks/scripts/check_benchmark_artifacts.py
+      - run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s benchmarks/scripts -p 'test_sp3_interpolation.py'
+      - run: PYTHONDONTWRITEBYTECODE=1 python3 benchmarks/scripts/validate_sp3_interpolation.py --check
+      - run: PYTHONDONTWRITEBYTECODE=1 python3 benchmarks/scripts/validate_recent_sp3_interpolation.py --check
+      - run: PYTHONDONTWRITEBYTECODE=1 python3 benchmarks/scripts/summarize_sp3_orekit_comparison.py --check
+      - run: PYTHONDONTWRITEBYTECODE=1 python3 benchmarks/scripts/validate_interepoch_sp3_interpolation.py --check

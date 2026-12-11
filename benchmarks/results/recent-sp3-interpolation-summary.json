@@ -1,0 +1,951 @@
+{
+  "question": "How accurately do fixed local methods reconstruct withheld 2025 IGS SP3 positions?",
+  "cohort": "2025-09-22 through 2025-09-26, GPS time",
+  "source_manifest": "benchmarks/manifests/recent-sp3-sources.json",
+  "frame": "IGb20",
+  "prns": [
+    "G14",
+    "G16",
+    "G28"
+  ],
+  "methods": {
+    "interpolation_points": [
+      4,
+      8
+    ],
+    "degree": [
+      3,
+      7
+    ],
+    "retained_interval_s": [
+      1800,
+      3600
+    ],
+    "holdout": "non-retained native SP3 epochs bracketed by retained samples",
+    "days": "concatenated per PRN",
+    "extrapolation": "excluded"
+  },
+  "input_audit": [
+    {
+      "gps_date": "2025-09-22",
+      "prn": "G14",
+      "positions": 96,
+      "spacing_s": 900,
+      "frame": "IGb20",
+      "status": "valid"
+    },
+    {
+      "gps_date": "2025-09-22",
+      "prn": "G16",
+      "positions": 96,
+      "spacing_s": 900,
+      "frame": "IGb20",
+      "status": "valid"
+    },
+    {
+      "gps_date": "2025-09-22",
+      "prn": "G28",
+      "positions": 96,
+      "spacing_s": 900,
+      "frame": "IGb20",
+      "status": "valid"
+    },
+    {
+      "gps_date": "2025-09-23",
+      "prn": "G14",
+      "positions": 96,
+      "spacing_s": 900,
+      "frame": "IGb20",
+      "status": "valid"
+    },
+    {
+      "gps_date": "2025-09-23",
+      "prn": "G16",
+      "positions": 96,
+      "spacing_s": 900,
+      "frame": "IGb20",
+      "status": "valid"
+    },
+    {
+      "gps_date": "2025-09-23",
+      "prn": "G28",
+      "positions": 96,
+      "spacing_s": 900,
+      "frame": "IGb20",
+      "status": "valid"
+    },
+    {
+      "gps_date": "2025-09-24",
+      "prn": "G14",
+      "positions": 96,
+      "spacing_s": 900,
+      "frame": "IGb20",
+      "status": "valid"
+    },
+    {
+      "gps_date": "2025-09-24",
+      "prn": "G16",
+      "positions": 96,
+      "spacing_s": 900,
+      "frame": "IGb20",
+      "status": "valid"
+    },
+    {
+      "gps_date": "2025-09-24",
+      "prn": "G28",
+      "positions": 96,
+      "spacing_s": 900,
+      "frame": "IGb20",
+      "status": "valid"
+    },
+    {
+      "gps_date": "2025-09-25",
+      "prn": "G14",
+      "positions": 96,
+      "spacing_s": 900,
+      "frame": "IGb20",
+      "status": "valid"
+    },
+    {
+      "gps_date": "2025-09-25",
+      "prn": "G16",
+      "positions": 96,
+      "spacing_s": 900,
+      "frame": "IGb20",
+      "status": "valid"
+    },
+    {
+      "gps_date": "2025-09-25",
+      "prn": "G28",
+      "positions": 96,
+      "spacing_s": 900,
+      "frame": "IGb20",
+      "status": "valid"
+    },
+    {
+      "gps_date": "2025-09-26",
+      "prn": "G14",
+      "positions": 96,
+      "spacing_s": 900,
+      "frame": "IGb20",
+      "status": "valid"
+    },
+    {
+      "gps_date": "2025-09-26",
+      "prn": "G16",
+      "positions": 96,
+      "spacing_s": 900,
+      "frame": "IGb20",
+      "status": "valid"
+    },
+    {
+      "gps_date": "2025-09-26",
+      "prn": "G28",
+      "positions": 96,
+      "spacing_s": 900,
+      "frame": "IGb20",
+      "status": "valid"
+    }
+  ],
+  "excluded": [
+    {
+      "prn": "G14",
+      "sample_interval_s": 1800,
+      "unbracketed_final_points": 1
+    },
+    {
+      "prn": "G14",
+      "sample_interval_s": 3600,
+      "unbracketed_final_points": 3
+    },
+    {
+      "prn": "G16",
+      "sample_interval_s": 1800,
+      "unbracketed_final_points": 1
+    },
+    {
+      "prn": "G16",
+      "sample_interval_s": 3600,
+      "unbracketed_final_points": 3
+    },
+    {
+      "prn": "G28",
+      "sample_interval_s": 1800,
+      "unbracketed_final_points": 1
+    },
+    {
+      "prn": "G28",
+      "sample_interval_s": 3600,
+      "unbracketed_final_points": 3
+    }
+  ],
+  "results": [
+    {
+      "sample_interval_s": 1800,
+      "interpolation_points": 4,
+      "samples": 717,
+      "median_m": 3558.0459069690355,
+      "mean_m": 3572.2767128270825,
+      "rmse_m": 3586.4306095709303,
+      "p95_m": 3957.9576640641103,
+      "maximum_m": 6671.138483875326
+    },
+    {
+      "sample_interval_s": 1800,
+      "interpolation_points": 8,
+      "samples": 717,
+      "median_m": 3.405183786385978,
+      "mean_m": 3.833918611776279,
+      "rmse_m": 5.44036969974249,
+      "p95_m": 4.996373715728131,
+      "maximum_m": 61.39677894724919
+    },
+    {
+      "sample_interval_s": 3600,
+      "interpolation_points": 4,
+      "samples": 1071,
+      "median_m": 41839.096748089636,
+      "mean_m": 45543.86710813316,
+      "rmse_m": 46415.40731115153,
+      "p95_m": 59440.43631390992,
+      "maximum_m": 97012.68646213229
+    },
+    {
+      "sample_interval_s": 3600,
+      "interpolation_points": 8,
+      "samples": 1071,
+      "median_m": 586.7723871227053,
+      "mean_m": 782.1288744997519,
+      "rmse_m": 1306.3185494023512,
+      "p95_m": 1054.7222622437905,
+      "maximum_m": 12151.750234417626
+    }
+  ],
+  "daily_results": [
+    {
+      "gps_date": "2025-09-22",
+      "prn": "G14",
+      "sample_interval_s": 1800,
+      "interpolation_points": 4,
+      "samples": 48,
+      "median_m": 3514.4731358993463,
+      "mean_m": 3524.495322443875,
+      "rmse_m": 3538.721739473237,
+      "p95_m": 3795.101787945611,
+      "maximum_m": 5183.419336050035
+    },
+    {
+      "gps_date": "2025-09-23",
+      "prn": "G14",
+      "sample_interval_s": 1800,
+      "interpolation_points": 4,
+      "samples": 48,
+      "median_m": 3491.076373251305,
+      "mean_m": 3482.896113107608,
+      "rmse_m": 3489.192271865625,
+      "p95_m": 3782.991952004138,
+      "maximum_m": 3793.849923448343
+    },
+    {
+      "gps_date": "2025-09-24",
+      "prn": "G14",
+      "sample_interval_s": 1800,
+      "interpolation_points": 4,
+      "samples": 48,
+      "median_m": 3493.9756692520896,
+      "mean_m": 3482.9615776019236,
+      "rmse_m": 3489.26213526979,
+      "p95_m": 3787.942159518976,
+      "maximum_m": 3790.273371909057
+    },
+    {
+      "gps_date": "2025-09-25",
+      "prn": "G14",
+      "sample_interval_s": 1800,
+      "interpolation_points": 4,
+      "samples": 48,
+      "median_m": 3494.7577596127194,
+      "mean_m": 3482.9662048508376,
+      "rmse_m": 3489.271458858342,
+      "p95_m": 3785.2612650999336,
+      "maximum_m": 3792.952087780619
+    },
+    {
+      "gps_date": "2025-09-26",
+      "prn": "G14",
+      "sample_interval_s": 1800,
+      "interpolation_points": 4,
+      "samples": 47,
+      "median_m": 3506.4764004017193,
+      "mean_m": 3540.923916649829,
+      "rmse_m": 3563.090412879047,
+      "p95_m": 3794.5715441055445,
+      "maximum_m": 5834.403059555975
+    },
+    {
+      "gps_date": "2025-09-22",
+      "prn": "G16",
+      "sample_interval_s": 1800,
+      "interpolation_points": 4,
+      "samples": 48,
+      "median_m": 3574.716155667511,
+      "mean_m": 3634.742762880574,
+      "rmse_m": 3667.84902895221,
+      "p95_m": 4054.5095615310847,
+      "maximum_m": 6512.747717575188
+    },
+    {
+      "gps_date": "2025-09-23",
+      "prn": "G16",
+      "sample_interval_s": 1800,
+      "interpolation_points": 4,
+      "samples": 48,
+      "median_m": 3576.793652770515,
+      "mean_m": 3582.7480171940006,
+      "rmse_m": 3592.419670132184,
+      "p95_m": 4036.895950878277,
+      "maximum_m": 4053.342256113225
+    },
+    {
+      "gps_date": "2025-09-24",
+      "prn": "G16",
+      "sample_interval_s": 1800,
+      "interpolation_points": 4,
+      "samples": 48,
+      "median_m": 3577.6166849210304,
+      "mean_m": 3582.8494374010465,
+      "rmse_m": 3592.5181407512127,
+      "p95_m": 4044.0152103924042,
+      "maximum_m": 4049.7228798952106
+    },
+    {
+      "gps_date": "2025-09-25",
+      "prn": "G16",
+      "sample_interval_s": 1800,
+      "interpolation_points": 4,
+      "samples": 48,
+      "median_m": 3578.841365372182,
+      "mean_m": 3582.8867968975424,
+      "rmse_m": 3592.5523591864753,
+      "p95_m": 4044.387925048727,
+      "maximum_m": 4049.547535462253
+    },
+    {
+      "gps_date": "2025-09-26",
+      "prn": "G16",
+      "sample_interval_s": 1800,
+      "interpolation_points": 4,
+      "samples": 47,
+      "median_m": 3566.350060317302,
+      "mean_m": 3628.9739293039647,
+      "rmse_m": 3664.9737142432346,
+      "p95_m": 4037.361496094421,
+      "maximum_m": 6671.138483875326
+    },
+    {
+      "gps_date": "2025-09-22",
+      "prn": "G28",
+      "sample_interval_s": 1800,
+      "interpolation_points": 4,
+      "samples": 48,
+      "median_m": 3610.74637431019,
+      "mean_m": 3643.7516249988935,
+      "rmse_m": 3664.417847116134,
+      "p95_m": 3864.3878373435928,
+      "maximum_m": 5950.535288714605
+    },
+    {
+      "gps_date": "2025-09-23",
+      "prn": "G28",
+      "sample_interval_s": 1800,
+      "interpolation_points": 4,
+      "samples": 48,
+      "median_m": 3594.4957845863455,
+      "mean_m": 3591.782067086398,
+      "rmse_m": 3597.0898628365007,
+      "p95_m": 3859.1218671033057,
+      "maximum_m": 3863.0127525268904
+    },
+    {
+      "gps_date": "2025-09-24",
+      "prn": "G28",
+      "sample_interval_s": 1800,
+      "interpolation_points": 4,
+      "samples": 48,
+      "median_m": 3594.1787025555855,
+      "mean_m": 3591.6124544357717,
+      "rmse_m": 3596.919281169469,
+      "p95_m": 3856.9788654284207,
+      "maximum_m": 3859.3049320956984
+    },
+    {
+      "gps_date": "2025-09-25",
+      "prn": "G28",
+      "sample_interval_s": 1800,
+      "interpolation_points": 4,
+      "samples": 48,
+      "median_m": 3597.8068274084226,
+      "mean_m": 3591.452678726821,
+      "rmse_m": 3596.7584498630945,
+      "p95_m": 3854.3294329892274,
+      "maximum_m": 3861.5189052284622
+    },
+    {
+      "gps_date": "2025-09-26",
+      "prn": "G28",
+      "sample_interval_s": 1800,
+      "interpolation_points": 4,
+      "samples": 47,
+      "median_m": 3637.5213140764527,
+      "mean_m": 3641.0689695994856,
+      "rmse_m": 3656.344188378474,
+      "p95_m": 3863.0260211605514,
+      "maximum_m": 5494.974683240827
+    },
+    {
+      "gps_date": "2025-09-22",
+      "prn": "G14",
+      "sample_interval_s": 1800,
+      "interpolation_points": 8,
+      "samples": 48,
+      "median_m": 3.4034103751450417,
+      "mean_m": 4.073183067251377,
+      "rmse_m": 5.943751699144625,
+      "p95_m": 3.9379820118572213,
+      "maximum_m": 33.314026721511325
+    },
+    {
+      "gps_date": "2025-09-23",
+      "prn": "G14",
+      "sample_interval_s": 1800,
+      "interpolation_points": 8,
+      "samples": 48,
+      "median_m": 3.306951284355923,
+      "mean_m": 3.3205057378813696,
+      "rmse_m": 3.347078504422382,
+      "p95_m": 3.9258372802934427,
+      "maximum_m": 3.9411979364676184
+    },
+    {
+      "gps_date": "2025-09-24",
+      "prn": "G14",
+      "sample_interval_s": 1800,
+      "interpolation_points": 8,
+      "samples": 48,
+      "median_m": 3.3074390387190924,
+      "mean_m": 3.3205656883134584,
+      "rmse_m": 3.3471923454555617,
+      "p95_m": 3.9218961280694744,
+      "maximum_m": 3.9416475505073056
+    },
+    {
+      "gps_date": "2025-09-25",
+      "prn": "G14",
+      "sample_interval_s": 1800,
+      "interpolation_points": 8,
+      "samples": 48,
+      "median_m": 3.3067216977737623,
+      "mean_m": 3.3206126382603003,
+      "rmse_m": 3.347282764352143,
+      "p95_m": 3.920147440239238,
+      "maximum_m": 3.9426314699200398
+    },
+    {
+      "gps_date": "2025-09-26",
+      "prn": "G14",
+      "sample_interval_s": 1800,
+      "interpolation_points": 8,
+      "samples": 47,
+      "median_m": 3.4461956460479395,
+      "mean_m": 4.312151417080765,
+      "rmse_m": 7.058196619082287,
+      "p95_m": 4.432743513019412,
+      "maximum_m": 41.579816625140474
+    },
+    {
+      "gps_date": "2025-09-22",
+      "prn": "G16",
+      "sample_interval_s": 1800,
+      "interpolation_points": 8,
+      "samples": 48,
+      "median_m": 3.5146336650539975,
+      "mean_m": 4.5385806426460205,
+      "rmse_m": 7.456161510681353,
+      "p95_m": 5.080609080200378,
+      "maximum_m": 43.976819288322815
+    },
+    {
+      "gps_date": "2025-09-23",
+      "prn": "G16",
+      "sample_interval_s": 1800,
+      "interpolation_points": 8,
+      "samples": 48,
+      "median_m": 3.5154622577083554,
+      "mean_m": 3.5823625419425844,
+      "rmse_m": 3.726245946741848,
+      "p95_m": 5.074212475882265,
+      "maximum_m": 5.082091912373849
+    },
+    {
+      "gps_date": "2025-09-24",
+      "prn": "G16",
+      "sample_interval_s": 1800,
+      "interpolation_points": 8,
+      "samples": 48,
+      "median_m": 3.5163180946582333,
+      "mean_m": 3.5823964413422877,
+      "rmse_m": 3.726209288816872,
+      "p95_m": 5.064861828923833,
+      "maximum_m": 5.08746771828311
+    },
+    {
+      "gps_date": "2025-09-25",
+      "prn": "G16",
+      "sample_interval_s": 1800,
+      "interpolation_points": 8,
+      "samples": 48,
+      "median_m": 3.5183716892733656,
+      "mean_m": 3.582204015026671,
+      "rmse_m": 3.7260879527186255,
+      "p95_m": 5.054872872797663,
+      "maximum_m": 5.090885633691715
+    },
+    {
+      "gps_date": "2025-09-26",
+      "prn": "G16",
+      "sample_interval_s": 1800,
+      "interpolation_points": 8,
+      "samples": 47,
+      "median_m": 3.406182618582207,
+      "mean_m": 4.987510507201516,
+      "rmse_m": 9.875846279393718,
+      "p95_m": 6.4817748830984145,
+      "maximum_m": 61.39677894724919
+    },
+    {
+      "gps_date": "2025-09-22",
+      "prn": "G28",
+      "sample_interval_s": 1800,
+      "interpolation_points": 8,
+      "samples": 48,
+      "median_m": 3.409677004462881,
+      "mean_m": 4.344251472959218,
+      "rmse_m": 6.962087834198928,
+      "p95_m": 4.343838271820075,
+      "maximum_m": 41.148664619222814
+    },
+    {
+      "gps_date": "2025-09-23",
+      "prn": "G28",
+      "sample_interval_s": 1800,
+      "interpolation_points": 8,
+      "samples": 48,
+      "median_m": 3.404179952281444,
+      "mean_m": 3.4082953529649695,
+      "rmse_m": 3.4084206796258565,
+      "p95_m": 3.4562341122863893,
+      "maximum_m": 3.457251002107651
+    },
+    {
+      "gps_date": "2025-09-24",
+      "prn": "G28",
+      "sample_interval_s": 1800,
+      "interpolation_points": 8,
+      "samples": 48,
+      "median_m": 3.404317567550783,
+      "mean_m": 3.408116679442879,
+      "rmse_m": 3.408241619993277,
+      "p95_m": 3.4542063966856213,
+      "maximum_m": 3.4568500543680405
+    },
+    {
+      "gps_date": "2025-09-25",
+      "prn": "G28",
+      "sample_interval_s": 1800,
+      "interpolation_points": 8,
+      "samples": 48,
+      "median_m": 3.403902391674941,
+      "mean_m": 3.407906900251887,
+      "rmse_m": 3.4080311737781273,
+      "p95_m": 3.4534689959115554,
+      "maximum_m": 3.456070416499131
+    },
+    {
+      "gps_date": "2025-09-26",
+      "prn": "G28",
+      "sample_interval_s": 1800,
+      "interpolation_points": 8,
+      "samples": 47,
+      "median_m": 3.412777457310051,
+      "mean_m": 4.365200800951911,
+      "rmse_m": 7.025421393224904,
+      "p95_m": 4.350773328137096,
+      "maximum_m": 41.20527339472443
+    },
+    {
+      "gps_date": "2025-09-22",
+      "prn": "G14",
+      "sample_interval_s": 3600,
+      "interpolation_points": 4,
+      "samples": 72,
+      "median_m": 41714.59412147904,
+      "mean_m": 45279.94616221553,
+      "rmse_m": 46193.11563433405,
+      "p95_m": 58774.2261548943,
+      "maximum_m": 79882.1673206838
+    },
+    {
+      "gps_date": "2025-09-23",
+      "prn": "G14",
+      "sample_interval_s": 3600,
+      "interpolation_points": 4,
+      "samples": 72,
+      "median_m": 41620.13963235882,
+      "mean_m": 44135.26277212927,
+      "rmse_m": 44754.67315171236,
+      "p95_m": 57285.59454749316,
+      "maximum_m": 58841.96923124991
+    },
+    {
+      "gps_date": "2025-09-24",
+      "prn": "G14",
+      "sample_interval_s": 3600,
+      "interpolation_points": 4,
+      "samples": 72,
+      "median_m": 41470.296145712986,
+      "mean_m": 44136.04197055552,
+      "rmse_m": 44755.52645193226,
+      "p95_m": 57416.364743727325,
+      "maximum_m": 58859.18015676513
+    },
+    {
+      "gps_date": "2025-09-25",
+      "prn": "G14",
+      "sample_interval_s": 3600,
+      "interpolation_points": 4,
+      "samples": 72,
+      "median_m": 41424.28009607045,
+      "mean_m": 44136.055593521254,
+      "rmse_m": 44755.60892160979,
+      "p95_m": 57526.22352806987,
+      "maximum_m": 58859.23054749189
+    },
+    {
+      "gps_date": "2025-09-26",
+      "prn": "G14",
+      "sample_interval_s": 3600,
+      "interpolation_points": 4,
+      "samples": 69,
+      "median_m": 41738.127561686575,
+      "mean_m": 45791.455874617925,
+      "rmse_m": 47156.464991287154,
+      "p95_m": 58824.181859083554,
+      "maximum_m": 97012.68646213229
+    },
+    {
+      "gps_date": "2025-09-22",
+      "prn": "G16",
+      "sample_interval_s": 3600,
+      "interpolation_points": 4,
+      "samples": 72,
+      "median_m": 42337.959194358635,
+      "mean_m": 46602.385934091646,
+      "rmse_m": 47863.36215518311,
+      "p95_m": 62564.87252104075,
+      "maximum_m": 94206.1343311971
+    },
+    {
+      "gps_date": "2025-09-23",
+      "prn": "G16",
+      "sample_interval_s": 3600,
+      "interpolation_points": 4,
+      "samples": 72,
+      "median_m": 42444.2347140433,
+      "mean_m": 45389.44532774645,
+      "rmse_m": 46062.45741944176,
+      "p95_m": 60776.794873634906,
+      "maximum_m": 62660.55053968933
+    },
+    {
+      "gps_date": "2025-09-24",
+      "prn": "G16",
+      "sample_interval_s": 3600,
+      "interpolation_points": 4,
+      "samples": 72,
+      "median_m": 42540.9387273748,
+      "mean_m": 45390.72995275584,
+      "rmse_m": 46063.716140894336,
+      "p95_m": 60467.07705092324,
+      "maximum_m": 62691.333882805215
+    },
+    {
+      "gps_date": "2025-09-25",
+      "prn": "G16",
+      "sample_interval_s": 3600,
+      "interpolation_points": 4,
+      "samples": 72,
+      "median_m": 42565.912864113496,
+      "mean_m": 45391.204150425394,
+      "rmse_m": 46064.15072699353,
+      "p95_m": 60304.47385716449,
+      "maximum_m": 62696.699979952435
+    },
+    {
+      "gps_date": "2025-09-26",
+      "prn": "G16",
+      "sample_interval_s": 3600,
+      "interpolation_points": 4,
+      "samples": 69,
+      "median_m": 41419.289970569735,
+      "mean_m": 46410.78957890956,
+      "rmse_m": 47686.36555719431,
+      "p95_m": 60569.94073655086,
+      "maximum_m": 94054.54885234826
+    },
+    {
+      "gps_date": "2025-09-22",
+      "prn": "G28",
+      "sample_interval_s": 3600,
+      "interpolation_points": 4,
+      "samples": 72,
+      "median_m": 43052.77021845001,
+      "mean_m": 47014.921741749116,
+      "rmse_m": 48270.3120977444,
+      "p95_m": 59683.72994286402,
+      "maximum_m": 96201.92334913487
+    },
+    {
+      "gps_date": "2025-09-23",
+      "prn": "G28",
+      "sample_interval_s": 3600,
+      "interpolation_points": 4,
+      "samples": 72,
+      "median_m": 43084.737553081475,
+      "mean_m": 45508.34475000532,
+      "rmse_m": 46132.49893087036,
+      "p95_m": 59522.60846295936,
+      "maximum_m": 59592.22613242927
+    },
+    {
+      "gps_date": "2025-09-24",
+      "prn": "G28",
+      "sample_interval_s": 3600,
+      "interpolation_points": 4,
+      "samples": 72,
+      "median_m": 43198.73315659491,
+      "mean_m": 45506.25829467791,
+      "rmse_m": 46130.36727932975,
+      "p95_m": 59389.73991048396,
+      "maximum_m": 59459.028418482194
+    },
+    {
+      "gps_date": "2025-09-25",
+      "prn": "G28",
+      "sample_interval_s": 3600,
+      "interpolation_points": 4,
+      "samples": 72,
+      "median_m": 43145.14995422018,
+      "mean_m": 45504.29923029051,
+      "rmse_m": 46128.36423471371,
+      "p95_m": 59316.04041264933,
+      "maximum_m": 59536.165750189575
+    },
+    {
+      "gps_date": "2025-09-26",
+      "prn": "G28",
+      "sample_interval_s": 3600,
+      "interpolation_points": 4,
+      "samples": 69,
+      "median_m": 43194.41864958894,
+      "mean_m": 47070.93091515113,
+      "rmse_m": 48161.01489249929,
+      "p95_m": 59597.60700664958,
+      "maximum_m": 89400.94125864664
+    },
+    {
+      "gps_date": "2025-09-22",
+      "prn": "G14",
+      "sample_interval_s": 3600,
+      "interpolation_points": 8,
+      "samples": 72,
+      "median_m": 617.0173300073736,
+      "mean_m": 949.7463690356265,
+      "rmse_m": 1713.7306801436812,
+      "p95_m": 1938.7933819409172,
+      "maximum_m": 9681.34627115071
+    },
+    {
+      "gps_date": "2025-09-23",
+      "prn": "G14",
+      "sample_interval_s": 3600,
+      "interpolation_points": 8,
+      "samples": 72,
+      "median_m": 600.9730678677781,
+      "mean_m": 617.9005909920039,
+      "rmse_m": 629.5866865897609,
+      "p95_m": 860.7404228498121,
+      "maximum_m": 876.5130581220969
+    },
+    {
+      "gps_date": "2025-09-24",
+      "prn": "G14",
+      "sample_interval_s": 3600,
+      "interpolation_points": 8,
+      "samples": 72,
+      "median_m": 601.1008220250216,
+      "mean_m": 617.9224748996314,
+      "rmse_m": 629.6148966780429,
+      "p95_m": 863.172414393965,
+      "maximum_m": 876.3241116035136
+    },
+    {
+      "gps_date": "2025-09-25",
+      "prn": "G14",
+      "sample_interval_s": 3600,
+      "interpolation_points": 8,
+      "samples": 72,
+      "median_m": 601.5935548272689,
+      "mean_m": 617.9312499692381,
+      "rmse_m": 629.6298021733013,
+      "p95_m": 865.4094569555663,
+      "maximum_m": 875.9560945124015
+    },
+    {
+      "gps_date": "2025-09-26",
+      "prn": "G14",
+      "sample_interval_s": 3600,
+      "interpolation_points": 8,
+      "samples": 69,
+      "median_m": 623.4561131291373,
+      "mean_m": 1054.5067924180087,
+      "rmse_m": 2127.0895211603784,
+      "p95_m": 2424.380142289798,
+      "maximum_m": 12064.157607068744
+    },
+    {
+      "gps_date": "2025-09-22",
+      "prn": "G16",
+      "sample_interval_s": 3600,
+      "interpolation_points": 8,
+      "samples": 72,
+      "median_m": 660.4178800832543,
+      "mean_m": 929.6267006061248,
+      "rmse_m": 1580.0907142146045,
+      "p95_m": 1694.6799563614409,
+      "maximum_m": 8755.600243300105
+    },
+    {
+      "gps_date": "2025-09-23",
+      "prn": "G16",
+      "sample_interval_s": 3600,
+      "interpolation_points": 8,
+      "samples": 72,
+      "median_m": 663.4734304211484,
+      "mean_m": 658.571980184314,
+      "rmse_m": 686.2082101846659,
+      "p95_m": 1052.3365845129053,
+      "maximum_m": 1091.537065165402
+    },
+    {
+      "gps_date": "2025-09-24",
+      "prn": "G16",
+      "sample_interval_s": 3600,
+      "interpolation_points": 8,
+      "samples": 72,
+      "median_m": 669.1511536430023,
+      "mean_m": 658.5888609672518,
+      "rmse_m": 686.2281229271381,
+      "p95_m": 1054.9497594456532,
+      "maximum_m": 1091.3570421091415
+    },
+    {
+      "gps_date": "2025-09-25",
+      "prn": "G16",
+      "sample_interval_s": 3600,
+      "interpolation_points": 8,
+      "samples": 72,
+      "median_m": 668.4478994585606,
+      "mean_m": 658.5940858633942,
+      "rmse_m": 686.2365046907316,
+      "p95_m": 1060.4811314884066,
+      "maximum_m": 1090.7961044442013
+    },
+    {
+      "gps_date": "2025-09-26",
+      "prn": "G16",
+      "sample_interval_s": 3600,
+      "interpolation_points": 8,
+      "samples": 69,
+      "median_m": 651.365005500846,
+      "mean_m": 1057.5649457404402,
+      "rmse_m": 2138.233938899723,
+      "p95_m": 2376.9302440668826,
+      "maximum_m": 12151.750234417626
+    },
+    {
+      "gps_date": "2025-09-22",
+      "prn": "G28",
+      "sample_interval_s": 3600,
+      "interpolation_points": 8,
+      "samples": 72,
+      "median_m": 567.1147960931694,
+      "mean_m": 1008.5465334330245,
+      "rmse_m": 1918.6342398197955,
+      "p95_m": 2190.194261296377,
+      "maximum_m": 10991.58647714347
+    },
+    {
+      "gps_date": "2025-09-23",
+      "prn": "G28",
+      "sample_interval_s": 3600,
+      "interpolation_points": 8,
+      "samples": 72,
+      "median_m": 566.4424081322454,
+      "mean_m": 635.9935643256919,
+      "rmse_m": 644.4727297941726,
+      "p95_m": 789.7175275382688,
+      "maximum_m": 790.4358566608718
+    },
+    {
+      "gps_date": "2025-09-24",
+      "prn": "G28",
+      "sample_interval_s": 3600,
+      "interpolation_points": 8,
+      "samples": 72,
+      "median_m": 566.4863709956828,
+      "mean_m": 635.9527357350744,
+      "rmse_m": 644.4314764384528,
+      "p95_m": 789.680635494297,
+      "maximum_m": 790.3308736426181
+    },
+    {
+      "gps_date": "2025-09-25",
+      "prn": "G28",
+      "sample_interval_s": 3600,
+      "interpolation_points": 8,
+      "samples": 72,
+      "median_m": 566.5205055344928,
+      "mean_m": 635.9122084830876,
+      "rmse_m": 644.3905268877398,
+      "p95_m": 789.6631102209641,
+      "maximum_m": 790.2201506309697
+    },
+    {
+      "gps_date": "2025-09-26",
+      "prn": "G28",
+      "sample_interval_s": 3600,
+      "interpolation_points": 8,
+      "samples": 69,
+      "median_m": 567.0320043279072,
+      "mean_m": 1027.62877003913,
+      "rmse_m": 1965.8785839875814,
+      "p95_m": 2203.86413250124,
+      "maximum_m": 11056.521534535801
+    }
+  ],
+  "limitations": [
+    "PRN labels need not identify the same spacecraft in 2003 and 2025.",
+    "This measures reconstruction at withheld SP3 epochs, not orbit truth uncertainty.",
+    "The frame differs from the 2003 cohort; no eclipse-time accuracy is established."
+  ]
+}

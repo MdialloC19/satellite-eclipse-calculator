@@ -1,0 +1,183 @@
+{
+  "scope": "Position-only interpolation of withheld IGS SP3 epochs, not eclipse timing",
+  "orekit_version": "11.3.3",
+  "orekit_method": "SP3 propagator on retained-only points; CartesianDerivativesFilter.USE_P",
+  "matched_method": "Orekit TimeStampedPVCoordinates.interpolate on exactly the Python window",
+  "reference": "The original withheld SP3 position at the same GPS instant and in the same frame",
+  "total_comparisons": 7152,
+  "results": [
+    {
+      "cohort": "2003",
+      "sample_interval_s": 1800,
+      "interpolation_points": 4,
+      "samples": 717,
+      "python_orekit_matched_difference_m": {
+        "median_m": 7.03e-07,
+        "p95_m": 8.66e-07,
+        "maximum_m": 8.72e-07
+      },
+      "orekit_matched_native_difference_m": {
+        "median_m": 0.0,
+        "p95_m": 0.0,
+        "maximum_m": 0.0
+      },
+      "orekit_native_reconstruction_error_m": {
+        "median_m": 3616.922245211,
+        "p95_m": 3932.930173747,
+        "maximum_m": 6121.022648136
+      }
+    },
+    {
+      "cohort": "2003",
+      "sample_interval_s": 1800,
+      "interpolation_points": 8,
+      "samples": 717,
+      "python_orekit_matched_difference_m": {
+        "median_m": 4.86e-07,
+        "p95_m": 6.94e-07,
+        "maximum_m": 8.37e-07
+      },
+      "orekit_matched_native_difference_m": {
+        "median_m": 0.0,
+        "p95_m": 0.0,
+        "maximum_m": 0.0
+      },
+      "orekit_native_reconstruction_error_m": {
+        "median_m": 3.471413409,
+        "p95_m": 4.223337484,
+        "maximum_m": 43.991176161
+      }
+    },
+    {
+      "cohort": "2003",
+      "sample_interval_s": 3600,
+      "interpolation_points": 4,
+      "samples": 1071,
+      "python_orekit_matched_difference_m": {
+        "median_m": 5e-07,
+        "p95_m": 7.19e-07,
+        "maximum_m": 8.71e-07
+      },
+      "orekit_matched_native_difference_m": {
+        "median_m": 0.0,
+        "p95_m": 0.0,
+        "maximum_m": 0.0
+      },
+      "orekit_native_reconstruction_error_m": {
+        "median_m": 42940.46090274,
+        "p95_m": 60301.75206298,
+        "maximum_m": 100991.775483942
+      }
+    },
+    {
+      "cohort": "2003",
+      "sample_interval_s": 3600,
+      "interpolation_points": 8,
+      "samples": 1071,
+      "python_orekit_matched_difference_m": {
+        "median_m": 4.93e-07,
+        "p95_m": 6.89e-07,
+        "maximum_m": 8.14e-07
+      },
+      "orekit_matched_native_difference_m": {
+        "median_m": 0.0,
+        "p95_m": 0.0,
+        "maximum_m": 0.0
+      },
+      "orekit_native_reconstruction_error_m": {
+        "median_m": 591.91266104,
+        "p95_m": 925.383508412,
+        "maximum_m": 11569.580428381
+      }
+    },
+    {
+      "cohort": "2025",
+      "sample_interval_s": 1800,
+      "interpolation_points": 4,
+      "samples": 717,
+      "python_orekit_matched_difference_m": {
+        "median_m": 5.03e-07,
+        "p95_m": 8.66e-07,
+        "maximum_m": 8.71e-07
+      },
+      "orekit_matched_native_difference_m": {
+        "median_m": 0.0,
+        "p95_m": 0.0,
+        "maximum_m": 0.0
+      },
+      "orekit_native_reconstruction_error_m": {
+        "median_m": 3558.045906969,
+        "p95_m": 3957.957664063,
+        "maximum_m": 6671.138483873
+      }
+    },
+    {
+      "cohort": "2025",
+      "sample_interval_s": 1800,
+      "interpolation_points": 8,
+      "samples": 717,
+      "python_orekit_matched_difference_m": {
+        "median_m": 4.94e-07,
+        "p95_m": 6.88e-07,
+        "maximum_m": 8.03e-07
+      },
+      "orekit_matched_native_difference_m": {
+        "median_m": 0.0,
+        "p95_m": 0.0,
+        "maximum_m": 0.0
+      },
+      "orekit_native_reconstruction_error_m": {
+        "median_m": 3.405183784,
+        "p95_m": 4.996373713,
+        "maximum_m": 61.396778953
+      }
+    },
+    {
+      "cohort": "2025",
+      "sample_interval_s": 3600,
+      "interpolation_points": 4,
+      "samples": 1071,
+      "python_orekit_matched_difference_m": {
+        "median_m": 5.03e-07,
+        "p95_m": 7.21e-07,
+        "maximum_m": 8.68e-07
+      },
+      "orekit_matched_native_difference_m": {
+        "median_m": 0.0,
+        "p95_m": 0.0,
+        "maximum_m": 0.0
+      },
+      "orekit_native_reconstruction_error_m": {
+        "median_m": 41839.09674809,
+        "p95_m": 59440.43631391,
+        "maximum_m": 97012.686462134
+      }
+    },
+    {
+      "cohort": "2025",
+      "sample_interval_s": 3600,
+      "interpolation_points": 8,
+      "samples": 1071,
+      "python_orekit_matched_difference_m": {
+        "median_m": 4.93e-07,
+        "p95_m": 6.87e-07,
+        "maximum_m": 8.45e-07
+      },
+      "orekit_matched_native_difference_m": {
+        "median_m": 0.0,
+        "p95_m": 0.0,
+        "maximum_m": 0.0
+      },
+      "orekit_native_reconstruction_error_m": {
+        "median_m": 586.772387122,
+        "p95_m": 1054.722262243,
+        "maximum_m": 12151.75023443
+      }
+    }
+  ],
+  "limitations": [
+    "The two implementations use the same position-only polynomial model, so agreement is not an independent orbit truth test.",
+    "The 2003 IGS00 and 2025 IGb20 cohorts are evaluated separately; no cross-frame position difference is computed.",
+    "Python positions in the published CSV are rounded to one micrometre per component before this comparison."
+  ]
+}
