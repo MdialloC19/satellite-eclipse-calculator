@@ -55,7 +55,7 @@ pdfkeywords={SP3, GNSS, interpolation, Orekit, validation numérique}}
 \vspace{.7em}
 {\normalsize Moussa Diallo\par}
 {\small Projet Satellite Eclipse Calculator · Étude indépendante\par}
-{\small 11 décembre 2026\par}
+{\small 7 décembre 2026\par}
 \end{center}
 \vspace{.2em}
 \begin{abstract}
@@ -685,10 +685,10 @@ Le numérateur est la variation de la marge géométrique due à l'erreur de pos
 
 Le retrait alterné teste des instants appartenant à la grille IGS de 15 minutes ; le contrôle ESA étend l'observation à deux phases entre ces instants, sans créer une vérité physique indépendante. Les coordonnées sont interpolées dans le repère terrestre propre à chaque produit (IGS00, IGb20 ou IGS20) ; un traitement dans un repère inertiel ou une méthode utilisant les vitesses peut donner un autre résultat. Le degré sept est meilleur \emph{dans ces expériences}, sans preuve qu'il soit optimal pour d'autres satellites, pas ou fenêtres. La différence avec le degré trois n'est donc pas une incertitude calibrée.
 
-La comparaison avec Orekit contrôle l'implémentation. Un contrôle géométrique complémentaire a été réalisé sur GPS~G16, du 22 au 24 septembre 2003. Les huit contacts physiques d'ombre totale calculés par le service et par CSPICE présentent un écart maximal de $0{,}000453085\,\mathrm{s}$. Les deux calculs utilisent toutefois une trajectoire satellite issue d'Orekit : ce pilote contrôle la recherche des contacts sur ce cas, mais ne mesure pas l'erreur des horaires face à une orbite indépendante du TLE. Le protocole et les résultats détaillés figurent dans \path{docs/spice-shadow-pilot.md}. La prochaine étape est de calculer et d'apparier les événements sur une orbite IGS SP3 interpolée, y compris les fenêtres tronquées et sans événement.
+La comparaison avec Orekit contrôle l'implémentation. Les horaires restent à valider avec SPICE et des événements appariés, y compris les fenêtres tronquées et sans événement.
 
 \section{Conclusion}
-Sur les deux cohortes IGS, l'interpolation locale à huit points et à pas de 30 minutes présente une erreur médiane de reconstruction voisine de 3,4 m aux positions retirées ; la grille ESA à cinq minutes indique une erreur médiane de 0,012 m pour le protocole distinct à pas de 15 minutes. La vérification avec Orekit confirme l'accord numérique des implémentations à fenêtre identique. Les maxima et le diagnostic des bornes montrent cependant que la médiane seule ne suffit pas pour choisir une politique de couverture. Le pilote SPICE contrôle la géométrie sur G16 à trajectoire Orekit identique. La prochaine étape scientifique consiste à apparier les événements sur l'orbite IGS interpolée et à mesurer les écarts d'entrée et de sortie d'éclipse.
+Sur les deux cohortes IGS, l'interpolation locale à huit points et à pas de 30 minutes présente une erreur médiane de reconstruction voisine de 3,4 m aux positions retirées ; la grille ESA à cinq minutes indique une erreur médiane de 0,012 m pour le protocole distinct à pas de 15 minutes. La vérification avec Orekit confirme l'accord numérique des implémentations à fenêtre identique. Les maxima et le diagnostic des bornes montrent cependant que la médiane seule ne suffit pas pour choisir une politique de couverture. La prochaine étape scientifique consiste à définir une référence géométrique indépendante, à apparier les événements et à mesurer les écarts d'entrée et de sortie d'éclipse.
 
 \section*{Disponibilité des données et du code}
 Le code, les manifestes de provenance, les empreintes des fichiers SP3 et les résultats détaillés sont disponibles dans le \href{https://github.com/MdialloC19/satellite-eclipse-calculator}{dépôt du projet}. L'annexe~\ref{sec:reproduction} donne les commandes de reproduction ; les données tierces restent soumises aux conditions de leurs producteurs.
@@ -739,10 +739,10 @@ La différence $\dot x-\dot b$ est la vitesse relative entre la position et la f
 \section{Code, données et reproduction}\label{sec:reproduction}
 
 \subsection{Traçabilité des données et du code}
-Le \href{https://github.com/MdialloC19/satellite-eclipse-calculator}{dépôt GitHub du calculateur} contient le code et les résultats. Les principaux fichiers sont :
+Le \href{https://github.com/MdialloC19/satellite-eclipse-calculator}{dépôt GitHub du calculateur} contient le code et les données de cette étude. Les principaux fichiers sont :
 \begin{itemize}[nosep]
 \item Dans \path{benchmarks/scripts/}, \path{validate_sp3_interpolation.py} et \path{validate_recent_sp3_interpolation.py} auditent les sources, masquent des points et mesurent leur reconstruction. \path{validate_interepoch_sp3_interpolation.py} réalise le contrôle ESA hors grille.
-\item Les manifestes \path{benchmarks/manifests/} conservent les URL et SHA-256 ; \path{benchmarks/fixtures/} contient les entrées, \path{benchmarks/results/} les CSV et résumés. \path{test_sp3_interpolation.py} teste le prototype.
+\item Les manifestes dans \path{benchmarks/manifests/} conservent les URL et SHA-256 ; \path{benchmarks/fixtures/} contient les entrées, \path{benchmarks/results/} les CSV et résumés. \path{benchmarks/scripts/test_sp3_interpolation.py} teste le prototype.
 \item Dans \path{src/test/java/com/satellite/eclipse/benchmark/}, \path{Sp3InterpolationOrekitBenchmarkTest.java} contrôle le calcul contre Orekit ; \path{benchmarks/scripts/summarize_sp3_orekit_comparison.py} vérifie son CSV. Le service d'éclipses Java est distinct de ce prototype Python.
 \end{itemize}
 \subsection{Commandes de vérification}
