@@ -29,3 +29,5 @@ Lancer les commandes depuis la racine du dépôt. Les répertoires ont des rôle
 | `scripts/check_benchmark_artifacts.py` | Vérifier les résultats publiés contre les CSV frais des tests Maven et les empreintes des entrées. |
 
 Les tests Java qui produisent les CSV temporaires se trouvent dans `src/test/java/com/satellite/eclipse/benchmark/`. Les commandes de reproduction et les limites de chaque comparaison sont dans le [plan de validation](../docs/plan-validation-scientifique.md) et le [rapport SPICE](../docs/spice-shadow-pilot.md). Le pilote SPICE compare la géométrie à trajectoire commune ; il ne valide pas la précision de l'orbite TLE ni les heures d'éclipse observées.
+
+Le [contrôle manuel de l'ombre sphérique](../docs/analytic-shadow-geometry.md) donne les formules et valeurs fixes comparées par `AnalyticShadowGeometryTest` au détecteur Orekit. Il vérifie la géométrie instantanée indépendamment du pilote G16.
